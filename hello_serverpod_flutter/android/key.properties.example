@@ -1,0 +1,5 @@
+# Copy to android/key.properties (NEVER commit key.properties or *.jks files!)
+storeFile=/absolute/path/to/skillbridge-upload-keystore.jks
+storePassword=REPLACE_WITH_STORE_PASSWORD
+keyAlias=skillbridge
+keyPassword=REPLACE_WITH_KEY_PASSWORD

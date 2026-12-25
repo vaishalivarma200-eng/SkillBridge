@@ -1,0 +1,7 @@
+enum: RecommendationStatus
+serialized: byName
+values:
+  - suggested
+  - accepted
+  - dismissed
+  - completed

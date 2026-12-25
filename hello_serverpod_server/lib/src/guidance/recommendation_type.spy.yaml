@@ -1,0 +1,9 @@
+enum: RecommendationType
+serialized: byName
+values:
+  - learnSkill
+  - exploreTechnology
+  - improveProject
+  - pursueOpportunity
+  - reviewGoal
+  - generalGuidance

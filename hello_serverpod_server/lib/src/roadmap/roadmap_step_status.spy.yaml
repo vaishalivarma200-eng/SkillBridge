@@ -1,0 +1,7 @@
+enum: RoadmapStepStatus
+serialized: byName
+values:
+  - pending
+  - inProgress
+  - completed
+  - skipped

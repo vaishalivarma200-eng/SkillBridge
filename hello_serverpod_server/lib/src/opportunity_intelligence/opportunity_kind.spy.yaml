@@ -1,0 +1,11 @@
+enum: OpportunityKind
+serialized: byName
+values:
+  - hackathon
+  - internship
+  - openSourceProgram
+  - conference
+  - fellowship
+  - grant
+  - workshop
+  - other

@@ -1,0 +1,14 @@
+# Non-table qualitative alignment report (zero numerical scores or rankings).
+# Explicitly separates missingEligibilityChecks from unmetEligibilityNotes.
+class: OpportunityAssessment
+fields:
+  opportunity: OpportunityItem
+  alignmentReasons: List<String>
+  matchedSkills: List<String>
+  evidencedMatches: List<String>
+  selfReportedMatches: List<String>
+  missingRequiredSkills: List<String>
+  missingEligibilityChecks: List<String>
+  unmetEligibilityNotes: List<String>
+  deadlineNote: String
+  uncertaintyNote: String

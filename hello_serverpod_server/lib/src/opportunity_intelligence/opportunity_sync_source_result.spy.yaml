@@ -1,0 +1,11 @@
+# Per-source outcome recorded during a live Opportunity Intelligence sync.
+class: OpportunitySyncSourceResult
+fields:
+  sourceId: String
+  sourceName: String
+  succeeded: bool
+  fetchedCount: int
+  insertedCount: int
+  skippedDuplicates: int
+  errorSummary: String?
+  syncedAt: DateTime

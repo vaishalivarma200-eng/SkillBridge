@@ -1,0 +1,7 @@
+enum: ExperienceLevel
+serialized: byName
+values:
+  - beginner
+  - intermediate
+  - advanced
+  - specialist

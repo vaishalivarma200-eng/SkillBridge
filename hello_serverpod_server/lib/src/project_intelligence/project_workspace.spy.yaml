@@ -1,0 +1,23 @@
+class: ProjectWorkspace
+table: project_workspace
+fields:
+  authUserId: String
+  title: String
+  problemStatement: String
+  targetUsers: String
+  currentAlternatives: String
+  proposedApproach: String
+  projectStage: ProjectStage, default=exploration
+  relatedIdeaId: int?, relation(parent=idea, onDelete=SetNull)
+  relatedLearningGoalId: int?, relation(parent=learning_goal, onDelete=SetNull)
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  project_workspace_auth_user_idx:
+    fields: authUserId
+  project_workspace_stage_idx:
+    fields: projectStage
+  project_workspace_goal_idx:
+    fields: relatedLearningGoalId
+  project_workspace_idea_idx:
+    fields: relatedIdeaId

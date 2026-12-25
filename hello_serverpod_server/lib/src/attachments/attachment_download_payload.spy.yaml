@@ -1,0 +1,5 @@
+# Private file download response returned after strict ownership verification.
+class: AttachmentDownloadPayload
+fields:
+  record: AttachmentRecord
+  bytes: ByteData

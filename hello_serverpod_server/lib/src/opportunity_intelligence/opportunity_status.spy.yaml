@@ -1,0 +1,13 @@
+enum: OpportunityStatus
+serialized: byName
+values:
+  - discovered
+  - saved
+  - evaluating
+  - preparing
+  - applied
+  - withdrawn
+  - accepted
+  - declined
+  - expired
+  - dismissed

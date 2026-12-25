@@ -30,8 +30,11 @@ dependencies:
   flutter:
     sdk: flutter
   google_fonts: ^8.1.0
+  google_sign_in: ^7.2.0
   hello_serverpod_client:
     path: ../hello_serverpod_client
+  serverpod_auth_core_flutter: 4.2.0
+  serverpod_auth_idp_client: 4.2.0
   serverpod_flutter: 4.2.0
 
 dev_dependencies:

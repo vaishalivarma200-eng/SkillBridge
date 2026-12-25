@@ -1,0 +1,6 @@
+enum: RecommendationPriority
+serialized: byName
+values:
+  - low
+  - normal
+  - important

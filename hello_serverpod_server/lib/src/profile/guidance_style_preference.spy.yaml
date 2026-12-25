@@ -1,0 +1,6 @@
+enum: GuidanceStylePreference
+serialized: byName
+values:
+  - conciseActionable
+  - exploratoryReasoning
+  - deepTechnical

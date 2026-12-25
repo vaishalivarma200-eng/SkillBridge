@@ -1,0 +1,6 @@
+enum: EvidenceStatus
+serialized: byName
+values:
+  - unverified
+  - sourceProvided
+  - verified

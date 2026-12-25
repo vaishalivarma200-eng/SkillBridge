@@ -1,0 +1,10 @@
+enum: ProjectPlanStatus
+serialized: byName
+values:
+  - draft
+  - reviewReady
+  - approved
+  - inExecution
+  - paused
+  - completed
+  - archived

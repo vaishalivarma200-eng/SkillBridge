@@ -1,0 +1,17 @@
+# Safe, secret-free server diagnostics snapshot for authorized developer/ops
+# inspection. Never exposes passwords, tokens, API keys, or stack traces.
+class: SystemDiagnosticsSnapshot
+fields:
+  capturedAt: DateTime
+  runMode: String
+  databaseReachable: bool
+  databaseLatencyMs: int
+  aiConfigured: bool
+  aiModel: String
+  dashboardCacheEntries: int
+  dashboardCacheHits: int
+  dashboardCacheMisses: int
+  dashboardCacheInvalidations: int
+  staleRunningJobsCount: int
+  recentJobRuns: List<BackgroundJobRun>
+  feedSourceHealth: List<FeedSourceHealth>

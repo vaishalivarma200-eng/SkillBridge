@@ -1,0 +1,25 @@
+# Persisted health diagnostics for every public technology feed and opportunity
+# source adapter so sync status survives server restarts and multi-instance runs.
+class: FeedSourceHealth
+table: feed_source_health
+fields:
+  # 'technology' or 'opportunity'
+  feedKind: String
+  sourceId: String
+  sourceName: String
+  domainName: String
+  lastAttemptAt: DateTime
+  lastSuccessAt: DateTime?
+  lastSucceeded: bool
+  consecutiveFailures: int, default=0
+  lastFetchedCount: int, default=0
+  lastInsertedCount: int, default=0
+  lastSkippedCount: int, default=0
+  lastDurationMs: int, default=0
+  lastErrorSummary: String?
+indexes:
+  feed_source_health_kind_source_unique_idx:
+    fields: feedKind, sourceId
+    unique: true
+  feed_source_health_kind_idx:
+    fields: feedKind

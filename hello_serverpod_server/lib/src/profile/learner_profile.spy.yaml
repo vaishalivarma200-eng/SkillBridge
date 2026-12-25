@@ -1,0 +1,16 @@
+# Named LearnerProfile to avoid colliding with serverpod_auth_core's UserProfile.
+class: LearnerProfile
+table: learner_profile
+fields:
+  authUserId: String
+  displayName: String
+  areasOfInterest: List<String>
+  learningPreferences: List<String>
+  experienceLevel: ExperienceLevel, default=beginner
+  preferredTechDomains: List<String>
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  learner_profile_auth_user_idx:
+    fields: authUserId
+    unique: true

@@ -1,0 +1,17 @@
+# Template for SkillBridge's dedicated Serverpod Cloud project configuration.
+# DO NOT deploy to the starter project ID ("harshabcd9") in scloud.yaml.
+#
+# Steps after authenticating via `serverpod cloud auth login`:
+#   1. Create a dedicated SkillBridge project:
+#        cd hello_serverpod_server
+#        serverpod cloud project create
+#   2. Copy the generated projectId into `scloud.yaml` (never commit secrets).
+#   3. Set production secrets via `serverpod cloud password set <key> <value>`.
+#   4. Update `config/production.yaml` publicHost entries to real HTTPS domains.
+#   5. Deploy only after explicit approval: `serverpod cloud deploy`.
+
+project:
+  projectId: "REPLACE_WITH_DEDICATED_SKILLBRIDGE_PROJECT_ID"
+  scripts:
+    pre_deploy: []
+    post_deploy: []

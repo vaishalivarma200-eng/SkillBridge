@@ -1,0 +1,16 @@
+class: RoadmapStepResource
+table: roadmap_step_resource
+fields:
+  roadmapId: int, relation(parent=learning_roadmap, onDelete=Cascade)
+  stepId: int, relation(parent=learning_roadmap_step, onDelete=Cascade)
+  resourceId: int, relation(parent=learning_resource, onDelete=Cascade)
+  authUserId: String
+  attachedAt: DateTime
+indexes:
+  roadmap_step_resource_roadmap_idx:
+    fields: roadmapId
+  roadmap_step_resource_auth_user_idx:
+    fields: authUserId
+  roadmap_step_resource_unique_idx:
+    fields: stepId, resourceId
+    unique: true

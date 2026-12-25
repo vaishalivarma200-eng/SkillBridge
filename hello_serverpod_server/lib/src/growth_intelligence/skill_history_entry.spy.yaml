@@ -1,0 +1,22 @@
+# Append-only skill development history derived strictly from owned UserSkill
+# rows on the server. Uses onDelete=SetNull so deleting a skill never erases
+# its historical snapshots.
+class: SkillHistoryEntry
+table: skill_history_entry
+fields:
+  authUserId: String
+  skillId: int?, relation(parent=user_skill, onDelete=SetNull)
+  skillNameSnapshot: String
+  previousProficiencyDescription: String?
+  newProficiencyDescription: String
+  previousVerificationStatus: SkillVerificationStatus?
+  newVerificationStatus: SkillVerificationStatus
+  changeNote: String?
+  recordedAt: DateTime
+indexes:
+  skill_history_auth_user_idx:
+    fields: authUserId
+  skill_history_skill_idx:
+    fields: skillId
+  skill_history_skill_recorded_idx:
+    fields: skillId, recordedAt

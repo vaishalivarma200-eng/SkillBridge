@@ -1,0 +1,19 @@
+# Consolidated, authenticated, user-scoped snapshot of actual PostgreSQL data
+# powering the SkillBridge Dashboard and Gemini Dashboard Intelligence.
+class: DashboardContext
+fields:
+  generatedAt: DateTime
+  profile: LearnerProfile?
+  goals: List<LearningGoal>
+  skills: List<UserSkill>
+  evidencedSkillsCount: int
+  selfReportedSkillsCount: int
+  recentTechnologyUpdates: List<TechnologyUpdate>
+  upcomingOpportunities: List<OpportunityItem>
+  activeRoadmaps: List<LearningRoadmap>
+  incompleteRoadmapStepsCount: int
+  projects: List<ProjectWorkspace>
+  activeMilestones: List<GrowthMilestone>
+  pendingEvidenceCount: int
+  unreadNotificationsCount: int
+  missingDataNotes: List<String>

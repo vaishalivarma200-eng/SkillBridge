@@ -1,0 +1,20 @@
+# User-scoped Firebase Cloud Messaging (FCM) device registration tokens.
+# Tokens are strictly associated with the authenticated caller and deactivated
+# on logout or when FCM reports UNREGISTERED / INVALID_ARGUMENT.
+class: DevicePushToken
+table: push_device_token
+fields:
+  authUserId: String
+  platform: String
+  token: String
+  appVersion: String?
+  isActive: bool, default=true
+  lastSeenAt: DateTime
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  push_device_token_unique_idx:
+    fields: token
+    unique: true
+  push_device_token_owner_active_idx:
+    fields: authUserId, isActive

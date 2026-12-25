@@ -1,0 +1,9 @@
+enum: NotificationDeliveryStatus
+serialized: byName
+values:
+  - pending
+  - deferredQuietHours
+  - delivered
+  - failed
+  - suppressedByPreference
+  - deadLetter

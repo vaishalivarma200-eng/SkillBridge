@@ -1,0 +1,26 @@
+class: GrowthMilestone
+table: growth_milestone
+fields:
+  authUserId: String
+  title: String
+  description: String
+  targetDate: DateTime?
+  achievedAt: DateTime?
+  status: GrowthMilestoneStatus, default=planned
+  relatedLearningGoalId: int?, relation(parent=learning_goal, onDelete=SetNull)
+  relatedRoadmapStepId: int?, relation(parent=learning_roadmap_step, onDelete=SetNull)
+  relatedProjectWorkspaceId: int?, relation(parent=project_workspace, onDelete=SetNull)
+  reflectionNote: String?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  growth_milestone_auth_user_idx:
+    fields: authUserId
+  growth_milestone_status_idx:
+    fields: status
+  growth_milestone_goal_idx:
+    fields: relatedLearningGoalId
+  growth_milestone_step_idx:
+    fields: relatedRoadmapStepId
+  growth_milestone_workspace_idx:
+    fields: relatedProjectWorkspaceId

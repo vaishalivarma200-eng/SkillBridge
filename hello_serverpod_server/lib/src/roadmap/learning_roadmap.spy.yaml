@@ -1,0 +1,17 @@
+class: LearningRoadmap
+table: learning_roadmap
+fields:
+  authUserId: String
+  title: String
+  description: String
+  relatedLearningGoalId: int?, relation(parent=learning_goal, onDelete=SetNull)
+  status: RoadmapStatus, default=draft
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  learning_roadmap_auth_user_idx:
+    fields: authUserId
+  learning_roadmap_goal_idx:
+    fields: relatedLearningGoalId
+  learning_roadmap_status_idx:
+    fields: status

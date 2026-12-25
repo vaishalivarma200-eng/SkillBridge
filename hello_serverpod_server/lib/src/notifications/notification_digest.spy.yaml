@@ -1,0 +1,16 @@
+class: NotificationDigest
+table: notification_digest
+fields:
+  authUserId: String
+  cadence: DigestCadence
+  windowKey: String
+  title: String
+  summary: String
+  includedNotificationIds: List<int>
+  createdAt: DateTime
+indexes:
+  notification_digest_auth_user_idx:
+    fields: authUserId
+  notification_digest_window_unique_idx:
+    fields: authUserId, cadence, windowKey
+    unique: true

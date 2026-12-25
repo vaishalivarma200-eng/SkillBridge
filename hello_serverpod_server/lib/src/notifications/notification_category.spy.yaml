@@ -1,0 +1,11 @@
+enum: NotificationCategory
+serialized: byName
+values:
+  - guidance
+  - goalDeadline
+  - roadmapUpdate
+  - technologyUpdate
+  - opportunityDeadline
+  - growthMilestone
+  - digest
+  - system

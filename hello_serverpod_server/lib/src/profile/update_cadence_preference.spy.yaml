@@ -1,0 +1,6 @@
+enum: UpdateCadencePreference
+serialized: byName
+values:
+  - importantOnly
+  - balancedDigest
+  - allRelevant

@@ -1,0 +1,22 @@
+class: UserPreferences
+table: user_preferences
+fields:
+  profileId: int, relation(parent=learner_profile, onDelete=Cascade)
+  authUserId: String
+  technologyInterests: List<String>
+  goalFocusPreferences: List<String>
+  notificationsEnabled: bool, default=true
+  importantUpdatesEnabled: bool, default=true
+  ordinaryUpdatesEnabled: bool, default=true
+  updateCadence: UpdateCadencePreference, default=balancedDigest
+  guidanceStyle: GuidanceStylePreference, default=conciseActionable
+  proactiveSuggestionsEnabled: bool, default=true
+  challengeAssumptionsEnabled: bool, default=true
+  updatedAt: DateTime
+indexes:
+  user_preferences_auth_user_idx:
+    fields: authUserId
+    unique: true
+  user_preferences_profile_idx:
+    fields: profileId
+    unique: true

@@ -1,0 +1,65 @@
+{
+  "title": "SkillBridge — Serverpod Overview",
+  "uid": "skillbridge-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "tags": ["skillbridge", "serverpod", "production"],
+  "panels": [
+    {
+      "id": 1,
+      "title": "API Requests (rate/s)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum by (endpoint) (rate(skillbridge_api_requests_total[5m]))", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "title": "Endpoint Errors",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "sum by (endpoint, code) (rate(skillbridge_api_errors_total[5m]))", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "title": "Gemini AI Requests & Failures",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        { "expr": "sum(rate(skillbridge_ai_requests_total{status=\"ok\"}[5m]))", "legendFormat": "ok", "refId": "A" },
+        { "expr": "sum(rate(skillbridge_ai_requests_total{status=\"error\"}[5m]))", "legendFormat": "error", "refId": "B" }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Gemini AI Latency (avg ms)",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [{ "expr": "rate(skillbridge_ai_duration_ms_sum[5m]) / clamp_min(rate(skillbridge_ai_duration_ms_count[5m]), 0.001)", "refId": "A" }]
+    },
+    {
+      "id": 5,
+      "title": "Database Ping Latency (ms)",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 16 },
+      "targets": [{ "expr": "skillbridge_db_latency_ms", "refId": "A" }]
+    },
+    {
+      "id": 6,
+      "title": "Feed & Opportunity Sync Runs",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 16 },
+      "targets": [{ "expr": "sum by (kind, status) (rate(skillbridge_feed_sync_total[15m]))", "refId": "A" }]
+    },
+    {
+      "id": 7,
+      "title": "Notification Delivery & Rate Limits",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 16 },
+      "targets": [
+        { "expr": "sum by (channel, status) (rate(skillbridge_notification_delivery_total[15m]))", "refId": "A" },
+        { "expr": "sum(rate(skillbridge_rate_limit_rejected_total[5m]))", "legendFormat": "rate_limited", "refId": "B" }
+      ]
+    }
+  ]
+}

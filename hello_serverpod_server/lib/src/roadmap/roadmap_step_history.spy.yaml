@@ -1,0 +1,21 @@
+# Append-only audit trail for roadmap step status changes and completions.
+# Immutable through all client-facing endpoints.
+class: RoadmapStepHistory
+table: roadmap_step_history
+fields:
+  roadmapId: int, relation(parent=learning_roadmap, onDelete=Cascade)
+  stepId: int, relation(parent=learning_roadmap_step, onDelete=Cascade)
+  authUserId: String
+  previousStatus: RoadmapStepStatus?
+  newStatus: RoadmapStepStatus
+  note: String?
+  # Snapshot of user-provided completion evidence at the time of transition.
+  evidenceSnapshot: String?
+  changedAt: DateTime
+indexes:
+  roadmap_step_history_roadmap_idx:
+    fields: roadmapId
+  roadmap_step_history_step_idx:
+    fields: stepId
+  roadmap_step_history_auth_user_idx:
+    fields: authUserId

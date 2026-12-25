@@ -1,0 +1,7 @@
+enum: GrowthMilestoneStatus
+serialized: byName
+values:
+  - planned
+  - inProgress
+  - achieved
+  - postponed

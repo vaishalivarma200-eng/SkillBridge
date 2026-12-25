@@ -1,0 +1,8 @@
+enum: GrowthEvidenceEventType
+serialized: byName
+values:
+  - submitted
+  - referenceUpdated
+  - statusChanged
+  - reviewAttached
+  - archived

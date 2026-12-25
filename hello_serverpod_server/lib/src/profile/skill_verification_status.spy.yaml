@@ -1,0 +1,6 @@
+enum: SkillVerificationStatus
+serialized: byName
+values:
+  - selfReported
+  - inProgress
+  - independentlyEvidenced

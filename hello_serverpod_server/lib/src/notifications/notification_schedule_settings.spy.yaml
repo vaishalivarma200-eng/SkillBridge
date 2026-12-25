@@ -1,0 +1,23 @@
+# User-specific notification schedule, quiet hours, and timezone settings.
+#
+# LIMITATION: Uses fixed `timezoneOffsetMinutes` (-720..840) for Phase 8 to
+# avoid extra timezone database dependencies. Fixed offsets do NOT automatically
+# adjust for Daylight Saving Time (DST) transitions. Optional `timezoneName` is
+# reserved for future IANA timezone resolution (e.g., "Asia/Kolkata", "America/New_York").
+class: NotificationScheduleSettings
+table: notification_schedule_settings
+fields:
+  authUserId: String
+  timezoneOffsetMinutes: int, default=0
+  timezoneName: String?
+  quietHoursEnabled: bool, default=false
+  quietHoursStartHour: int, default=22
+  quietHoursEndHour: int, default=7
+  digestCadence: DigestCadence, default=daily
+  dailyDigestHourLocal: int, default=8
+  weeklyDigestWeekday: int, default=1
+  updatedAt: DateTime
+indexes:
+  notification_schedule_auth_user_unique_idx:
+    fields: authUserId
+    unique: true

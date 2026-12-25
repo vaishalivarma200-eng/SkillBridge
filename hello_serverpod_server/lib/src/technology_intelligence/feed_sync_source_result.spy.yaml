@@ -1,0 +1,12 @@
+# Per-source outcome recorded during a live Technology Intelligence feed sync.
+class: FeedSyncSourceResult
+fields:
+  sourceId: String
+  sourceName: String
+  domain: TechnologyDomain
+  succeeded: bool
+  fetchedCount: int
+  insertedCount: int
+  skippedDuplicates: int
+  errorSummary: String?
+  syncedAt: DateTime

@@ -1,0 +1,11 @@
+enum: ResourceType
+serialized: byName
+values:
+  - officialDocumentation
+  - course
+  - tutorial
+  - video
+  - article
+  - practice
+  - repository
+  - other

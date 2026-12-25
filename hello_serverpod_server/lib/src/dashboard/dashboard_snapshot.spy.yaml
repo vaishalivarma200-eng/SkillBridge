@@ -1,0 +1,9 @@
+# Combined dashboard read payload: real context + latest persisted insight +
+# safe non-secret Gemini configuration status.
+class: DashboardSnapshot
+fields:
+  context: DashboardContext
+  latestInsight: DashboardInsight?
+  aiConfigured: bool
+  aiModel: String
+  previousInsightsCount: int

@@ -1,0 +1,11 @@
+# Aggregate outcome and status of live Technology Intelligence feed sync.
+class: FeedSyncSummary
+fields:
+  lastSyncedAt: DateTime?
+  inProgress: bool
+  totalFetched: int
+  totalInserted: int
+  totalSkippedDuplicates: int
+  sourcesSucceeded: int
+  sourcesFailed: int
+  sourceResults: List<FeedSyncSourceResult>

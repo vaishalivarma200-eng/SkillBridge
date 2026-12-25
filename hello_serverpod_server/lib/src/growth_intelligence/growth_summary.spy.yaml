@@ -1,0 +1,9 @@
+# Non-table qualitative growth summary with zero numerical scores or rankings.
+class: GrowthSummary
+fields:
+  milestones: List<GrowthMilestone>
+  evidence: List<GrowthEvidence>
+  skillHistory: List<SkillHistoryEntry>
+  gapObservations: List<String>
+  suggestedImprovements: List<String>
+  missingInformationNotes: List<String>

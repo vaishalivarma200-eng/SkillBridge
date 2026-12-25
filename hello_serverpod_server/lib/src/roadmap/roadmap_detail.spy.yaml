@@ -1,0 +1,6 @@
+# Non-table composite view returning a roadmap, ordered steps, and immutable history.
+class: RoadmapDetail
+fields:
+  roadmap: LearningRoadmap
+  steps: List<LearningRoadmapStep>
+  history: List<RoadmapStepHistory>

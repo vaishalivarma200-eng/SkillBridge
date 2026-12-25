@@ -1,0 +1,26 @@
+# Metadata for private user files stored via Serverpod Cloud Storage ('private').
+# Binary payloads are never stored inside this metadata table.
+class: AttachmentRecord
+table: attachment_record
+fields:
+  authUserId: String
+  category: AttachmentCategory
+  entityType: AttachmentEntityType
+  entityId: int
+  originalFileName: String
+  sanitizedFileName: String
+  storageId: String, default='private'
+  storagePath: String
+  mimeType: String
+  sizeBytes: int
+  contentHash: String
+  description: String?
+  createdAt: DateTime
+indexes:
+  attachment_record_storage_path_unique_idx:
+    fields: storagePath
+    unique: true
+  attachment_record_owner_entity_idx:
+    fields: authUserId, entityType, entityId
+  attachment_record_owner_created_idx:
+    fields: authUserId, createdAt

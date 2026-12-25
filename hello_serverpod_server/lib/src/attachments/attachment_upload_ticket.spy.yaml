@@ -1,0 +1,10 @@
+# Returned to an authenticated client before uploading directly to Serverpod
+# private Cloud Storage.
+class: AttachmentUploadTicket
+fields:
+  storagePath: String
+  uploadDescription: String
+  sanitizedFileName: String
+  mimeType: String
+  maxFileSizeBytes: int
+  expiresAt: DateTime

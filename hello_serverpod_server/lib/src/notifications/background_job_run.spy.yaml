@@ -1,0 +1,22 @@
+# Append-only idempotency ledger protecting background automation against
+# concurrent execution, restarts, and multiple server instances.
+# Immutable via client-facing APIs.
+class: BackgroundJobRun
+table: background_job_run
+fields:
+  jobName: String
+  runKey: String
+  status: BackgroundJobStatus
+  itemsProcessed: int, default=0
+  itemsCreated: int, default=0
+  itemsSkipped: int, default=0
+  errorSummary: String?
+  durationMs: int?
+  startedAt: DateTime
+  finishedAt: DateTime?
+indexes:
+  background_job_run_unique_idx:
+    fields: jobName, runKey
+    unique: true
+  background_job_run_started_idx:
+    fields: startedAt

@@ -1,0 +1,7 @@
+enum: GoalStatus
+serialized: byName
+values:
+  - active
+  - paused
+  - completed
+  - archived

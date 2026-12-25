@@ -1,0 +1,7 @@
+enum: AttachmentCategory
+values:
+  - projectPortfolio
+  - projectDocumentation
+  - growthEvidence
+  - certificate
+  - supportingDocument

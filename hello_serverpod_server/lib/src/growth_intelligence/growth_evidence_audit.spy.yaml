@@ -1,0 +1,20 @@
+# Append-only audit log for GrowthEvidence changes. Immutable through all
+# client-facing endpoints.
+class: GrowthEvidenceAudit
+table: growth_evidence_audit
+fields:
+  authUserId: String
+  evidenceId: int, relation(parent=growth_evidence, onDelete=Cascade)
+  eventType: GrowthEvidenceEventType
+  previousStatus: SkillVerificationStatus?
+  newStatus: SkillVerificationStatus
+  note: String?
+  referenceSnapshot: String?
+  recordedAt: DateTime
+indexes:
+  growth_evidence_audit_auth_user_idx:
+    fields: authUserId
+  growth_evidence_audit_evidence_idx:
+    fields: evidenceId
+  growth_evidence_audit_recorded_idx:
+    fields: evidenceId, recordedAt

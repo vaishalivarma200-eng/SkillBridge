@@ -1,0 +1,25 @@
+# Tracks user skills qualitatively without numerical scores or rankings.
+# Distinguishes selfReported skills from independentlyEvidenced work.
+class: UserSkill
+table: user_skill
+fields:
+  profileId: int, relation(parent=learner_profile, onDelete=Cascade)
+  authUserId: String
+  skillName: String
+  technologyCategory: String
+  proficiencyDescription: String
+  verificationStatus: SkillVerificationStatus, default=selfReported
+  evidenceType: SkillEvidenceType, default=none
+  evidenceReference: String?
+  evidenceDescription: String?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  user_skill_auth_user_idx:
+    fields: authUserId
+  user_skill_profile_idx:
+    fields: profileId
+  user_skill_category_idx:
+    fields: technologyCategory
+  user_skill_verification_idx:
+    fields: verificationStatus

@@ -1,0 +1,21 @@
+# Security: never send local secrets, keystores, or embedded DB data into Docker images!
+.env
+.env.*
+!.env.example
+**/config/passwords.yaml
+**/config/google_client_secret.json
+**/config/firebase_service_account_key.json
+**/*.jks
+**/*.keystore
+**/key.properties
+**/google-services.json
+.scloud/
+
+# Local runtime/build caches and non-server directories
+**/.serverpod/
+**/.dart_tool/
+**/build/
+hello_serverpod_flutter/
+.git/
+.github/
+monitoring/

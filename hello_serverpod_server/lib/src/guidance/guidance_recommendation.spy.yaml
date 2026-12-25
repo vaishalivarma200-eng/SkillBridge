@@ -1,0 +1,29 @@
+# Explainable, zero-score guidance recommendation linked strictly to actual
+# SkillBridge records owned by the authenticated user.
+class: GuidanceRecommendation
+table: guidance_recommendation
+fields:
+  authUserId: String
+  title: String
+  explanation: String
+  recommendationType: RecommendationType
+  relatedTechnologyUpdateId: int?, relation(parent=technology_update, onDelete=SetNull)
+  relatedLearningGoalId: int?, relation(parent=learning_goal, onDelete=SetNull)
+  suggestedAction: String
+  priority: RecommendationPriority
+  status: RecommendationStatus, default=suggested
+  dedupKey: String
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  guidance_recommendation_auth_user_idx:
+    fields: authUserId
+  guidance_recommendation_status_idx:
+    fields: status
+  guidance_recommendation_type_idx:
+    fields: recommendationType
+  guidance_recommendation_priority_idx:
+    fields: priority
+  guidance_recommendation_user_dedup_unique_idx:
+    fields: authUserId, dedupKey
+    unique: true

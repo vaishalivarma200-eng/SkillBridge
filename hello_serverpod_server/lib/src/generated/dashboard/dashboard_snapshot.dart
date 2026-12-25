@@ -1,0 +1,150 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:hello_serverpod_server/src/generated/protocol.dart'
+    as _ihk6okpt;
+import 'package:serverpod/serverpod.dart' as _is;
+import '../dashboard/dashboard_context.dart' as _i2fgptw3;
+import '../dashboard/dashboard_insight.dart' as _inbdpm1l;
+
+abstract class DashboardSnapshot
+    implements _is.SerializableModel, _is.ProtocolSerialization {
+  DashboardSnapshot._({
+    required this.context,
+    this.latestInsight,
+    required this.aiConfigured,
+    required this.aiModel,
+    required this.previousInsightsCount,
+  });
+
+  factory DashboardSnapshot({
+    required _i2fgptw3.DashboardContext context,
+    _inbdpm1l.DashboardInsight? latestInsight,
+    required bool aiConfigured,
+    required String aiModel,
+    required int previousInsightsCount,
+  }) = _DashboardSnapshotImpl;
+
+  factory DashboardSnapshot.fromJson(Map<String, dynamic> jsonSerialization) {
+    return DashboardSnapshot(
+      context: _ihk6okpt.Protocol().deserialize<_i2fgptw3.DashboardContext>(
+        jsonSerialization['context'],
+      ),
+      latestInsight: jsonSerialization['latestInsight'] == null
+          ? null
+          : _ihk6okpt.Protocol().deserialize<_inbdpm1l.DashboardInsight>(
+              jsonSerialization['latestInsight'],
+            ),
+      aiConfigured: _is.BoolJsonExtension.fromJson(
+        jsonSerialization['aiConfigured'],
+      ),
+      aiModel: jsonSerialization['aiModel'] as String,
+      previousInsightsCount: jsonSerialization['previousInsightsCount'] as int,
+    );
+  }
+
+  _i2fgptw3.DashboardContext context;
+
+  _inbdpm1l.DashboardInsight? latestInsight;
+
+  bool aiConfigured;
+
+  String aiModel;
+
+  int previousInsightsCount;
+
+  /// Returns a shallow copy of this [DashboardSnapshot]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  DashboardSnapshot copyWith({
+    _i2fgptw3.DashboardContext? context,
+    _inbdpm1l.DashboardInsight? latestInsight =
+        const _UndefinedDashboardSnapshot$latestInsight(),
+    bool? aiConfigured,
+    String? aiModel,
+    int? previousInsightsCount,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'DashboardSnapshot',
+      'context': context.toJson(),
+      if (latestInsight != null) 'latestInsight': latestInsight?.toJson(),
+      'aiConfigured': aiConfigured,
+      'aiModel': aiModel,
+      'previousInsightsCount': previousInsightsCount,
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'DashboardSnapshot',
+      'context': context.toJsonForProtocol(),
+      if (latestInsight != null)
+        'latestInsight': latestInsight?.toJsonForProtocol(),
+      'aiConfigured': aiConfigured,
+      'aiModel': aiModel,
+      'previousInsightsCount': previousInsightsCount,
+    };
+  }
+
+  @override
+  String toString() {
+    return _is.SerializationManager.encode(this);
+  }
+}
+
+class _UndefinedDashboardSnapshot$latestInsight extends _is.UndefinedSentinel
+    implements _inbdpm1l.DashboardInsight {
+  const _UndefinedDashboardSnapshot$latestInsight();
+}
+
+class _DashboardSnapshotImpl extends DashboardSnapshot {
+  _DashboardSnapshotImpl({
+    required _i2fgptw3.DashboardContext context,
+    _inbdpm1l.DashboardInsight? latestInsight,
+    required bool aiConfigured,
+    required String aiModel,
+    required int previousInsightsCount,
+  }) : super._(
+         context: context,
+         latestInsight: latestInsight,
+         aiConfigured: aiConfigured,
+         aiModel: aiModel,
+         previousInsightsCount: previousInsightsCount,
+       );
+
+  /// Returns a shallow copy of this [DashboardSnapshot]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  @override
+  DashboardSnapshot copyWith({
+    _i2fgptw3.DashboardContext? context,
+    _inbdpm1l.DashboardInsight? latestInsight =
+        const _UndefinedDashboardSnapshot$latestInsight(),
+    bool? aiConfigured,
+    String? aiModel,
+    int? previousInsightsCount,
+  }) {
+    return DashboardSnapshot(
+      context: context ?? this.context.copyWith(),
+      latestInsight: latestInsight is _is.UndefinedSentinel
+          ? this.latestInsight?.copyWith()
+          : latestInsight,
+      aiConfigured: aiConfigured ?? this.aiConfigured,
+      aiModel: aiModel ?? this.aiModel,
+      previousInsightsCount:
+          previousInsightsCount ?? this.previousInsightsCount,
+    );
+  }
+}

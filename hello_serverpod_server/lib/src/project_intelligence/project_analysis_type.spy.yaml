@@ -1,0 +1,10 @@
+enum: ProjectAnalysisType
+serialized: byName
+values:
+  - problemFraming
+  - alternativesComparison
+  - feasibilityReview
+  - architectureTradeoffs
+  - riskAssessment
+  - validationDesign
+  - other

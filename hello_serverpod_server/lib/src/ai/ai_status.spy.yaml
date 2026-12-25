@@ -1,0 +1,8 @@
+# Safe, non-secret status of server-side Gemini AI configuration.
+# Never includes API keys, prompts, or internal credentials.
+class: AiStatus
+fields:
+  configured: bool
+  provider: String
+  model: String
+  message: String

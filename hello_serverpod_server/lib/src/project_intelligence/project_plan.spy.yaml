@@ -1,0 +1,22 @@
+class: ProjectPlan
+table: project_plan
+fields:
+  workspaceId: int, relation(parent=project_workspace, onDelete=Cascade)
+  authUserId: String
+  title: String
+  architectureDescription: String
+  suggestedTechnologyStack: List<String>
+  mvpScope: String
+  dependencies: List<String>
+  risks: List<String>
+  validationQuestions: List<String>
+  status: ProjectPlanStatus, default=draft
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  project_plan_workspace_idx:
+    fields: workspaceId
+  project_plan_auth_user_idx:
+    fields: authUserId
+  project_plan_status_idx:
+    fields: status

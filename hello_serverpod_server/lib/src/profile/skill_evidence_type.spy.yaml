@@ -1,0 +1,11 @@
+enum: SkillEvidenceType
+serialized: byName
+values:
+  - none
+  - projectDocumentation
+  - githubRepository
+  - pullRequest
+  - completedExercise
+  - certification
+  - demoArtifact
+  - other

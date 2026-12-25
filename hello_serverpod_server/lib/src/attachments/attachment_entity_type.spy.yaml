@@ -1,0 +1,7 @@
+enum: AttachmentEntityType
+values:
+  - projectWorkspace
+  - growthEvidence
+  - growthMilestone
+  - learnerProfile
+  - learningGoal

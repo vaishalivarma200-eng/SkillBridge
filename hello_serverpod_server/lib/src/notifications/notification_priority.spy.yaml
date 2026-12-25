@@ -1,0 +1,6 @@
+enum: NotificationPriority
+serialized: byName
+values:
+  - immediate
+  - normal
+  - digest

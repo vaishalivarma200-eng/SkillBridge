@@ -7,21 +7,21 @@
 # Configuration for the main API server.
 apiServer:
   port: 8080
-  publicHost: api.examplepod.com
+  publicHost: skillbridge-app.api.serverpod.space
   publicPort: 443
   publicScheme: https
 
 # Configuration for the Insights server.
 insightsServer:
   port: 8081
-  publicHost: insights.examplepod.com
+  publicHost: skillbridge-app.insights.serverpod.space
   publicPort: 443
   publicScheme: https
 
 # Configuration for the web server.
 webServer:
   port: 8082
-  publicHost: app.examplepod.com
+  publicHost: skillbridge-app.serverpod.space
   publicPort: 443
   publicScheme: https
 
@@ -39,11 +39,14 @@ sessionLogs:
   consoleEnabled: false
 # consoleLogFormat: json # Defaults to "json", options are "text" or "json"
 
-#futureCall:
-#  enabled: true # Defaults to true, set to false to disable scheduling and running future calls
-#  executionEnabled: true # Defaults to true
-#  concurrencyLimit: 1 # Defaults to 1, a negative or null value removes the limit
-#  scanInterval: 5000 # Unit in milliseconds, defaults to 5000
+# Serverpod Cloud Starter disables FutureCalls; manual authenticated sync
+# endpoints (Phase 23/24) handle feed sync, opportunity sync, notifications,
+# and digests. Also pair with env var ENABLE_FUTURE_CALLS=false.
+futureCall:
+  enabled: false
+  executionEnabled: false
+  concurrencyLimit: 1
+  scanInterval: 5000
 
 # Recommended when serving web clients: keeps auth tokens in httpOnly
 # cookies. Without this, web tokens live in JavaScript-readable storage,

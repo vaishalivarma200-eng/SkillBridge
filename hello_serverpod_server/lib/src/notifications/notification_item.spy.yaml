@@ -1,0 +1,40 @@
+# Persisted notification outbox record.
+# Database persistence is separate from realtime in-app broadcast (at-least-once
+# best-effort semantics; NOT exactly-once delivery). Clients deduplicate by id/dedupKey.
+class: NotificationItem
+table: notification_item
+fields:
+  authUserId: String
+  category: NotificationCategory
+  priority: NotificationPriority
+  title: String
+  body: String
+  reason: String
+  deepLinkTarget: String
+  relatedEntityType: String?
+  relatedEntityId: int?
+  isRead: bool, default=false
+  readAt: DateTime?
+  dedupKey: String
+  deliveryStatus: NotificationDeliveryStatus, default=pending
+  retryCount: int, default=0
+  nextRetryAt: DateTime?
+  lastError: String?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  notification_item_auth_user_idx:
+    fields: authUserId
+  notification_item_category_idx:
+    fields: category
+  notification_item_priority_idx:
+    fields: priority
+  notification_item_delivery_idx:
+    fields: deliveryStatus, nextRetryAt
+  notification_item_read_idx:
+    fields: authUserId, isRead
+  notification_item_user_dedup_unique_idx:
+    fields: authUserId, dedupKey
+    unique: true
+  notification_item_user_created_idx:
+    fields: authUserId, createdAt

@@ -1,0 +1,11 @@
+enum: TechnologyDomain
+serialized: byName
+values:
+  - artificialIntelligence
+  - softwareDevelopment
+  - cybersecurity
+  - cloudComputing
+  - dataScience
+  - robotics
+  - emergingTechnology
+  - other

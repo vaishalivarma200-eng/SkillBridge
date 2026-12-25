@@ -1,0 +1,46 @@
+class: OpportunityItem
+table: opportunity_item
+fields:
+  authUserId: String
+  title: String
+  organization: String
+  description: String
+  opportunityKind: OpportunityKind
+  technologyDomain: TechnologyDomain
+  sourceName: String
+  sourceUrl: String
+  normalizedSourceUrl: String
+  applicationDeadline: DateTime?
+  eventStartDate: DateTime?
+  eventEndDate: DateTime?
+  eligibilityCriteria: List<String>
+  requiredSkills: List<String>
+  locationMode: String?
+  status: OpportunityStatus, default=saved
+  # Server-controlled verification status; never accepted from client input.
+  verificationStatus: EvidenceStatus, default=sourceProvided
+  applicationNotes: String?
+  relatedLearningGoalId: int?, relation(parent=learning_goal, onDelete=SetNull)
+  relatedProjectWorkspaceId: int?, relation(parent=project_workspace, onDelete=SetNull)
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  opportunity_auth_user_idx:
+    fields: authUserId
+  opportunity_kind_idx:
+    fields: opportunityKind
+  opportunity_domain_idx:
+    fields: technologyDomain
+  opportunity_status_idx:
+    fields: status
+  opportunity_deadline_idx:
+    fields: applicationDeadline
+  opportunity_goal_idx:
+    fields: relatedLearningGoalId
+  opportunity_workspace_idx:
+    fields: relatedProjectWorkspaceId
+  opportunity_user_source_unique_idx:
+    fields: authUserId, normalizedSourceUrl
+    unique: true
+  opportunity_user_status_deadline_idx:
+    fields: authUserId, status, applicationDeadline

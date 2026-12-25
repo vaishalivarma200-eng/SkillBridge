@@ -1,0 +1,6 @@
+# Non-table composite view returning a workspace with its analyses and plans.
+class: ProjectWorkspaceDetail
+fields:
+  workspace: ProjectWorkspace
+  analyses: List<ProjectAnalysis>
+  plans: List<ProjectPlan>

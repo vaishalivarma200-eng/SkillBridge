@@ -1,0 +1,35 @@
+# Database-backed record for technology updates and research items.
+# Scoped per authenticated user so no user can view, modify, or collide with
+# another user's private records.
+class: TechnologyUpdate
+table: technology_update
+fields:
+  authUserId: String
+  title: String
+  summary: String
+  content: String
+  sourceName: String
+  sourceUrl: String
+  normalizedSourceUrl: String
+  publishedAt: DateTime?
+  discoveredAt: DateTime
+  technologyDomain: TechnologyDomain
+  tags: List<String>
+  relevanceDescription: String?
+  evidenceStatus: EvidenceStatus, default=sourceProvided
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  technology_update_auth_user_idx:
+    fields: authUserId
+  technology_update_domain_idx:
+    fields: technologyDomain
+  technology_update_evidence_idx:
+    fields: evidenceStatus
+  technology_update_discovered_idx:
+    fields: discoveredAt
+  technology_update_user_source_unique_idx:
+    fields: authUserId, normalizedSourceUrl
+    unique: true
+  technology_update_user_domain_discovered_idx:
+    fields: authUserId, technologyDomain, discoveredAt

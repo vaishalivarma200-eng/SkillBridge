@@ -1,0 +1,8 @@
+# Clean composite read contract connecting identity, preferences, skills, and
+# LearningGoal rows for the future Personalisation Engine. No AI logic or scores.
+class: ProfileContext
+fields:
+  profile: LearnerProfile
+  preferences: UserPreferences
+  skills: List<UserSkill>
+  goals: List<LearningGoal>

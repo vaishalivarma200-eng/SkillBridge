@@ -1,0 +1,9 @@
+enum: ProjectStage
+serialized: byName
+values:
+  - exploration
+  - analysis
+  - planning
+  - mvp
+  - validation
+  - archived

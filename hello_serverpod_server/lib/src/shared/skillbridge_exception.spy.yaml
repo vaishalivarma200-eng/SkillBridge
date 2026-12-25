@@ -1,0 +1,6 @@
+exception: SkillBridgeException
+fields:
+  code: String
+  message: String
+  field: String?
+  retryable: bool, default=false

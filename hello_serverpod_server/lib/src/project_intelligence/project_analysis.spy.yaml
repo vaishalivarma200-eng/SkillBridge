@@ -1,0 +1,19 @@
+class: ProjectAnalysis
+table: project_analysis
+fields:
+  workspaceId: int, relation(parent=project_workspace, onDelete=Cascade)
+  authUserId: String
+  analysisType: ProjectAnalysisType
+  findings: String
+  assumptions: String
+  limitations: String
+  evidenceReferences: List<String>
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  project_analysis_workspace_idx:
+    fields: workspaceId
+  project_analysis_auth_user_idx:
+    fields: authUserId
+  project_analysis_type_idx:
+    fields: analysisType

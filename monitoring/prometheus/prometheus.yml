@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: skillbridge_serverpod
+    metrics_path: /metrics
+    scheme: http
+    # Provide token via mounted secret file or replace locally before starting
+    # (never commit real tokens to Git).
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/secrets/metrics_token
+    static_configs:
+      - targets: ["serverpod:8082"]
+        labels:
+          app: skillbridge
+          env: local

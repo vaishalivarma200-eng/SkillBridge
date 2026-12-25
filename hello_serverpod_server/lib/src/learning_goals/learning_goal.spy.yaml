@@ -1,0 +1,18 @@
+class: LearningGoal
+table: learning_goal
+fields:
+  authUserId: String?
+  title: String
+  description: String
+  category: String
+  targetDate: DateTime?
+  status: GoalStatus, default=active
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  learning_goal_auth_user_idx:
+    fields: authUserId
+  learning_goal_status_idx:
+    fields: status
+  learning_goal_category_idx:
+    fields: category

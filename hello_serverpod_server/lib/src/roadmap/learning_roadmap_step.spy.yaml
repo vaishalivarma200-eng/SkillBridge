@@ -1,0 +1,27 @@
+class: LearningRoadmapStep
+table: learning_roadmap_step
+fields:
+  roadmapId: int, relation(parent=learning_roadmap, onDelete=Cascade)
+  authUserId: String
+  title: String
+  description: String
+  learningObjective: String
+  rationale: String?
+  stepOrder: int
+  status: RoadmapStepStatus, default=pending
+  relatedSkillName: String?
+  estimatedDuration: String?
+  # User-provided completion evidence only. Never treated as independently verified.
+  completionEvidence: String?
+  completedAt: DateTime?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  roadmap_step_roadmap_idx:
+    fields: roadmapId
+  roadmap_step_auth_user_idx:
+    fields: authUserId
+  roadmap_step_status_idx:
+    fields: status
+  roadmap_step_order_idx:
+    fields: roadmapId, stepOrder

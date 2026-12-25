@@ -1,0 +1,7 @@
+enum: BackgroundJobStatus
+serialized: byName
+values:
+  - running
+  - succeeded
+  - skippedDuplicate
+  - failed

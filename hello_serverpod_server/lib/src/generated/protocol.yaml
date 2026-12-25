@@ -1,4 +1,142 @@
+ai:
+  - getStatus:
+attachment:
+  - requestDirectUpload:
+  - confirmDirectUpload:
+  - uploadInlineAttachment:
+  - getAttachments:
+  - downloadAttachment:
+  - deleteAttachment:
+emailIdp:
+  - login:
+  - startRegistration:
+  - verifyRegistrationCode:
+  - finishRegistration:
+  - startPasswordReset:
+  - verifyPasswordResetCode:
+  - finishPasswordReset:
+  - hasAccount:
+googleIdp:
+  - isConfigured:
+  - login:
+  - loginWithCode:
+  - hasAccount:
+jwtRefresh:
+  - refreshAccessToken:
+dashboard:
+  - getDashboardSnapshot:
+  - refreshDashboardInsights:
+  - getInsightHistory:
+diagnostics:
+  - getSystemHealth:
+growth:
+  - createMilestone:
+  - getMilestones:
+  - updateMilestone:
+  - updateMilestoneStatus:
+  - submitEvidence:
+  - getEvidenceList:
+  - updateEvidence:
+  - getEvidenceAuditTrail:
+  - recordSkillHistorySnapshot:
+  - getSkillHistory:
+  - getGrowthSummary:
+guidance:
+  - getRecommendations:
+  - getRecommendationById:
+  - generateRecommendations:
+  - generateAiRecommendations:
+  - refreshRecommendations:
+  - updateRecommendationStatus:
+  - dismissRecommendation:
 idea:
   - create:
   - list:
   - random:
+learningGoal:
+  - createGoal:
+  - getAllGoals:
+  - getGoalById:
+  - updateGoal:
+  - updateGoalStatus:
+  - deleteGoal:
+notification:
+  - getNotifications:
+  - getNotificationById:
+  - markAsRead:
+  - markAllAsRead:
+  - getDigests:
+  - getScheduleSettings:
+  - updateScheduleSettings:
+  - getDeliveryAttempts:
+  - subscribeNotifications:
+  - refreshMyNotifications:
+  - generateMyDigestNow:
+  - registerDeviceToken:
+  - removeDeviceToken:
+opportunity:
+  - createOpportunity:
+  - getOpportunities:
+  - getOpportunityById:
+  - updateOpportunity:
+  - updateOpportunityStatus:
+  - deleteOpportunity:
+  - assessOpportunityAlignment:
+  - syncPublicOpportunities:
+  - getOpportunitySyncStatus:
+  - explainOpportunityWithAi:
+profile:
+  - createOrGetProfile:
+  - getProfile:
+  - updateProfile:
+  - getPreferences:
+  - updatePreferences:
+  - getProfileContext:
+skill:
+  - addSkill:
+  - getSkills:
+  - getSkillById:
+  - updateSkill:
+  - removeSkill:
+projectIntelligence:
+  - createWorkspace:
+  - getWorkspaces:
+  - getWorkspaceById:
+  - updateWorkspace:
+  - deleteWorkspace:
+  - addProjectAnalysis:
+  - getProjectAnalyses:
+  - createProjectPlan:
+  - updateProjectPlan:
+  - updateProjectPlanStatus:
+  - linkProjectToLearningGoal:
+  - generateAiProjectAnalysis:
+  - generateAiProjectPlan:
+  - createRoadmapDraftFromProjectPlan:
+roadmap:
+  - createRoadmap:
+  - createSuggestedDraftRoadmap:
+  - createAiDraftRoadmap:
+  - getRoadmaps:
+  - getRoadmapById:
+  - updateRoadmap:
+  - updateRoadmapStatus:
+  - deleteRoadmap:
+  - addRoadmapStep:
+  - updateRoadmapStep:
+  - reorderRoadmapSteps:
+  - completeRoadmapStep:
+  - getRoadmapResources:
+  - attachResourceToStep:
+publicExplore:
+  - getPublicTechUpdates:
+  - getPublicOpportunities:
+technologyUpdate:
+  - createTechnologyUpdate:
+  - getTechnologyUpdates:
+  - getTechnologyUpdateById:
+  - updateTechnologyUpdate:
+  - deleteTechnologyUpdate:
+  - syncPublicFeeds:
+  - getFeedSyncStatus:
+  - summarizeTechnologyUpdateWithAi:

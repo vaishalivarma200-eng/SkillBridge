@@ -1,0 +1,6 @@
+enum: DigestCadence
+serialized: byName
+values:
+  - daily
+  - weekly
+  - off
