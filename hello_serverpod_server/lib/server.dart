@@ -4,10 +4,8 @@ import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
-import 'src/auth/email_delivery_service.dart';
 import 'src/auth/google_auth_config.dart';
 import 'src/cache_busting.dart';
-import 'src/generated/protocol.dart';
 import 'src/generated/serverpod.dart';
 import 'src/notifications/notification_scheduler.dart';
 import 'src/web/routes/app_config_route.dart';
@@ -29,9 +27,8 @@ void run(List<String> args) async {
       JwtConfigFromPasswords(),
     ],
     identityProviderBuilders: [
-      EmailIdpConfigFromPasswords(
-        sendRegistrationVerificationCode: _sendRegistrationVerificationCode,
-        sendPasswordResetVerificationCode: _sendPasswordResetVerificationCode,
+      ServerpodCloudEmailIdpConfig(
+        appDisplayName: 'SkillBridge',
       ),
       ?googleIdpConfig,
     ],
@@ -120,102 +117,4 @@ void run(List<String> args) async {
 
   // Idempotently register SkillBridge recurring notification & digest jobs.
   await NotificationScheduler.register(pod);
-}
-
-Future<void> _sendRegistrationVerificationCode(
-  Session session, {
-  required String email,
-  required UuidValue accountRequestId,
-  required String verificationCode,
-  required Transaction? transaction,
-}) async {
-  await _deliverEmailCode(
-    session,
-    email: email,
-    requestId: accountRequestId,
-    verificationCode: verificationCode,
-    isPasswordReset: false,
-  );
-}
-
-Future<void> _sendPasswordResetVerificationCode(
-  Session session, {
-  required String email,
-  required UuidValue passwordResetRequestId,
-  required String verificationCode,
-  required Transaction? transaction,
-}) async {
-  await _deliverEmailCode(
-    session,
-    email: email,
-    requestId: passwordResetRequestId,
-    verificationCode: verificationCode,
-    isPasswordReset: true,
-  );
-}
-
-Future<void> _deliverEmailCode(
-  Session session, {
-  required String email,
-  required UuidValue requestId,
-  required String verificationCode,
-  required bool isPasswordReset,
-}) async {
-  final kind = isPasswordReset ? 'password reset' : 'registration';
-  final emailService = EmailDeliveryService.fromSession(session);
-  if (emailService.isConfigured) {
-    try {
-      final sent = await emailService.sendVerificationCode(
-        toEmail: email,
-        verificationCode: verificationCode,
-        isPasswordReset: isPasswordReset,
-      );
-      if (sent) {
-        session.log(
-          '[EmailAuth] Delivered $kind verification email (requestId: $requestId).',
-          level: LogLevel.info,
-        );
-        return;
-      }
-      session.log(
-        '[EmailAuth] Email provider rejected $kind delivery (requestId: $requestId).',
-        level: LogLevel.error,
-      );
-    } catch (e) {
-      session.log(
-        '[EmailAuth] Failed to deliver $kind email (requestId: $requestId): ${e.runtimeType}',
-        level: LogLevel.error,
-      );
-    }
-    throw SkillBridgeException(
-      code: 'email_delivery_failed',
-      message:
-          'We could not send your verification email right now. Please try again in a moment.',
-      retryable: true,
-    );
-  }
-
-  // No email provider configured: NEVER claim email was sent in production.
-  final runMode = session.serverpod.runMode;
-  if (runMode == ServerpodRunMode.development ||
-      runMode == ServerpodRunMode.test) {
-    session.log(
-      '[EmailAuth][dev/test — provider not configured] $kind code for $email '
-      '(requestId: $requestId): $verificationCode',
-      level: LogLevel.warning,
-    );
-    return;
-  }
-
-  session.log(
-    '[EmailAuth] Missing resendApiKey / emailFromAddress for runMode=$runMode; '
-    '$kind verification email was not sent.',
-    level: LogLevel.error,
-  );
-  throw SkillBridgeException(
-    code: 'email_provider_not_configured',
-    message:
-        'Email verification is not configured on this server yet. Please contact the administrator.',
-    retryable: false,
-  );
 }
