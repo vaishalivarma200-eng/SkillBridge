@@ -1,5 +1,7 @@
 import 'package:hello_serverpod_client/hello_serverpod_client.dart';
 
+import 'resource_resolver.dart';
+
 /// Broad technology domains matching Serverpod's [TechnologyDomain] enum.
 class BroadDomainOption {
   final TechnologyDomain domain;
@@ -344,20 +346,21 @@ class SkillBridgeCatalog {
     return 'Custom';
   }
 
-  /// Core trusted learning resource providers available across Learn paths.
+  /// Topic-specific provider metadata for reference (primary learning links
+  /// are always resolved dynamically via [ResourceResolver]).
   static const List<LearningResourceLink>
   coreResourceProviders = <LearningResourceLink>[
     LearningResourceLink(
       name: 'GeeksforGeeks',
-      url: 'https://www.geeksforgeeks.org/',
+      url: 'https://www.geeksforgeeks.org/?s=programming+fundamentals',
       description:
-          'Step-by-step articles, syntax guides, and beginner programming examples across core CS topics.',
-      kindLabel: 'Tutorials & Practice',
+          'Topic-specific tutorials, syntax guides, and beginner examples across core CS topics.',
+      kindLabel: 'Tutorials · Search',
       resourceType: ResourceType.tutorial,
     ),
     LearningResourceLink(
       name: 'MDN Web Docs',
-      url: 'https://developer.mozilla.org/',
+      url: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide',
       description:
           'Authoritative guides and references for HTML, CSS, JavaScript, HTTP APIs, and web security.',
       kindLabel: 'Web Reference',
@@ -365,7 +368,8 @@ class SkillBridgeCatalog {
     ),
     LearningResourceLink(
       name: 'freeCodeCamp',
-      url: 'https://www.freecodecamp.org/',
+      url:
+          'https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures-v8/',
       description:
           'Free structured courses and hands-on coding exercises for beginners through intermediate builders.',
       kindLabel: 'Free Courses',
@@ -373,23 +377,28 @@ class SkillBridgeCatalog {
     ),
   ];
 
-  /// Returns the 4 recommended resource providers for a given [path]:
-  /// GeeksforGeeks, MDN Web Docs, freeCodeCamp, and the path's official docs.
+  /// Returns topic-specific learning resources for [path] using
+  /// [ResourceResolver] — never bare provider homepages as primary links.
   static List<LearningResourceLink> resourcesForPath(
     LearningPathTemplate path,
   ) {
-    return [
-      ...coreResourceProviders,
-      if (path.officialDocsUrl.isNotEmpty)
-        LearningResourceLink(
-          name: path.officialDocsLabel,
-          url: path.officialDocsUrl,
-          description:
-              'Primary official documentation maintained by the creators of ${path.domainLabel} tools in this path.',
-          kindLabel: 'Official Docs',
-          resourceType: ResourceType.officialDocumentation,
-        ),
-    ];
+    final resolved = ResourceResolver.resolveForPath(
+      pathTitle: path.title,
+      domainLabel: path.domainLabel,
+      officialDocsLabel: path.officialDocsLabel,
+      officialDocsUrl: path.officialDocsUrl,
+    );
+    return resolved
+        .map(
+          (r) => LearningResourceLink(
+            name: r.title,
+            url: r.url,
+            description: r.teaches,
+            kindLabel: r.badgeLabel,
+            resourceType: r.kind.toServerType,
+          ),
+        )
+        .toList();
   }
 
   /// Beginner-friendly curated learning paths wired into real Goals & Roadmaps.

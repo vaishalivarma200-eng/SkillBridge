@@ -8,6 +8,7 @@ import '../core/skill_progress_sync.dart';
 import '../repositories/goals_repository.dart';
 import '../repositories/profile_repository.dart';
 import '../repositories/skills_repository.dart';
+import '../widgets/skillbridge_ui.dart';
 import '../widgets/technology_discovery_picker.dart';
 
 /// Onboarding and editable profile/preferences screen backed by
@@ -518,9 +519,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 2),
                   Text(
                     stepTitles[_onboardingStep],
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
+                    style: SkillBridgeType.heading(
+                      size: 24,
                       color: _forest,
                     ),
                   ),
@@ -535,11 +535,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             final active = index <= _onboardingStep;
             return Expanded(
               child: Container(
-                height: 6,
+                height: 3.5,
                 margin: EdgeInsets.only(right: index < 2 ? 6 : 0),
                 decoration: BoxDecoration(
                   color: active ? _forest : _border,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
             );

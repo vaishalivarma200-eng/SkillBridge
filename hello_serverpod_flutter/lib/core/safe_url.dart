@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../widgets/skillbridge_ui.dart';
+import 'open_url_helper.dart';
 
 /// Validates that [rawUrl] uses an explicit `http` or `https` scheme with a
 /// non-empty host. Rejects `javascript:`, `file:`, `data:`, and malformed URLs.
@@ -14,6 +15,45 @@ Uri? parseSafeWebUrl(String rawUrl) {
   if (scheme != 'https' && scheme != 'http') return null;
   if (uri.host.isEmpty) return null;
   return uri;
+}
+
+/// Opens a validated external `http://` or `https://` resource directly in a
+/// new browser tab on Web, or presents the preview-and-copy dialog on mobile
+/// and desktop platforms where no URL-launcher plugin is bundled.
+///
+/// Returns `true` if a valid URL was opened or presented to the learner.
+Future<bool> openSafeResourceUrl(
+  BuildContext context, {
+  required String title,
+  required String rawUrl,
+  bool preferDirectOpen = true,
+}) async {
+  final parsed = parseSafeWebUrl(rawUrl);
+  if (parsed == null) {
+    await showSafeUrlDialog(context, title: title, rawUrl: rawUrl);
+    return false;
+  }
+
+  if (preferDirectOpen && openExternalWebUrl(parsed.toString())) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Opened $title in a new tab.'),
+          duration: const Duration(seconds: 2),
+          action: SnackBarAction(
+            label: 'Copy URL',
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: parsed.toString()));
+            },
+          ),
+        ),
+      );
+    }
+    return true;
+  }
+
+  await showSafeUrlDialog(context, title: title, rawUrl: rawUrl);
+  return true;
 }
 
 /// Safely previews a validated external source/resource URL and lets the user
@@ -32,11 +72,7 @@ Future<void> showSafeUrlDialog(
       backgroundColor: SkillBridgePalette.warmPaper,
       title: Text(
         title,
-        style: const TextStyle(
-          color: SkillBridgePalette.forest,
-          fontWeight: FontWeight.w800,
-          fontSize: 17,
-        ),
+        style: SkillBridgeType.heading(size: 18),
       ),
       content: parsed == null
           ? const Text(
@@ -65,7 +101,7 @@ Future<void> showSafeUrlDialog(
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Copy the URL to open it in your preferred browser.',
+                  'Open this link in your browser or copy it to save for later.',
                   style: TextStyle(
                     fontSize: 11.5,
                     color: SkillBridgePalette.muted,

@@ -3,11 +3,13 @@ import 'package:hello_serverpod_client/hello_serverpod_client.dart';
 
 import '../client.dart';
 import '../core/api_error.dart';
+import '../core/lesson_curriculum.dart';
 import '../core/safe_url.dart';
 import '../core/skill_progress_sync.dart';
 import '../repositories/roadmap_repository.dart';
 import '../repositories/skills_repository.dart';
 import '../widgets/skillbridge_ui.dart';
+import 'roadmap_step_screen.dart';
 
 /// Detailed roadmap screen with ordered step management, drag/button
 /// reordering, completion evidence, attributed resources, and immutable step
@@ -313,6 +315,37 @@ class _RoadmapDetailScreenState extends State<RoadmapDetailScreen> {
     }
   }
 
+  Future<void> _openStepLesson(int index) async {
+    final detail = _detail;
+    if (detail == null || index < 0 || index >= detail.steps.length) return;
+    final step = detail.steps[index];
+    List<LearningResource> stepResources = _resources;
+    if (step.id != null) {
+      try {
+        stepResources = await _repository.getRoadmapResources(
+          roadmapId: widget.roadmapId,
+          stepId: step.id,
+        );
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => RoadmapStepScreen(
+          roadmapId: widget.roadmapId,
+          roadmapTitle: detail.roadmap.title,
+          step: step,
+          stepIndex: index,
+          totalSteps: detail.steps.length,
+          allSteps: detail.steps,
+          history: detail.history,
+          attachedResources: stepResources,
+        ),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
   Future<void> _attachResource(LearningRoadmapStep step) async {
     if (step.id == null) return;
     final attached = await showModalBottomSheet<bool>(
@@ -401,178 +434,214 @@ class _RoadmapDetailScreenState extends State<RoadmapDetailScreen> {
                     ),
                     const SizedBox(height: 10),
                   ],
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: SkillBridgePalette.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          detail.roadmap.description,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            height: 1.45,
-                            color: SkillBridgePalette.ink,
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 820),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'LEARNING ROADMAP',
+                            style: SkillBridgeType.eyebrow(
+                              color: SkillBridgePalette.ochre,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: RoadmapStatus.values
-                              .map(
-                                (status) => ChoiceChip(
-                                  label: Text(status.name),
-                                  selected: detail.roadmap.status == status,
-                                  selectedColor: SkillBridgePalette.softSage,
-                                  onSelected: (_) {
-                                    if (detail.roadmap.status != status) {
-                                      _updateRoadmapStatus(status);
-                                    }
-                                  },
+                          const SizedBox(height: 6),
+                          Text(
+                            detail.roadmap.title,
+                            style: SkillBridgeType.display(size: 30),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            detail.roadmap.description,
+                            style: SkillBridgeType.body(
+                              size: 14,
+                              color: SkillBridgePalette.muted,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          SkillBridgeProgressRail(
+                            completed: detail.steps
+                                .where(
+                                  (s) =>
+                                      s.status == RoadmapStepStatus.completed,
+                                )
+                                .length,
+                            total: detail.steps.length,
+                            label: 'Steps completed (self-reported)',
+                          ),
+                          const SizedBox(height: 14),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: RoadmapStatus.values
+                                .map(
+                                  (status) => ChoiceChip(
+                                    label: Text(status.name),
+                                    selected: detail.roadmap.status == status,
+                                    selectedColor: SkillBridgePalette.softSage,
+                                    onSelected: (_) {
+                                      if (detail.roadmap.status != status) {
+                                        _updateRoadmapStatus(status);
+                                      }
+                                    },
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                          const SizedBox(height: 28),
+                          const SkillBridgeSectionHeader(
+                            eyebrow: 'Study Syllabus',
+                            title: 'Open any step to start learning',
+                          ),
+                          const SizedBox(height: 8),
+                          if (detail.steps.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 18),
+                              child: Text(
+                                'No steps added yet. Add your first step below.',
+                                style: TextStyle(
+                                  color: SkillBridgePalette.muted,
                                 ),
-                              )
-                              .toList(),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Steps',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: SkillBridgePalette.forest,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (detail.steps.isEmpty)
-                    const Text(
-                      'No steps added yet.',
-                      style: TextStyle(color: SkillBridgePalette.muted),
-                    )
-                  else
-                    for (int i = 0; i < detail.steps.length; i++) ...[
-                      _StepCard(
-                        step: detail.steps[i],
-                        index: i,
-                        total: detail.steps.length,
-                        onMoveUp: i > 0 ? () => _moveStep(i, i - 1) : null,
-                        onMoveDown: i < detail.steps.length - 1
-                            ? () => _moveStep(i, i + 1)
-                            : null,
-                        onEdit: () => _openStepForm(existing: detail.steps[i]),
-                        onComplete: () => _completeStep(detail.steps[i]),
-                        onAttachResource: () =>
-                            _attachResource(detail.steps[i]),
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Attached resources',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: SkillBridgePalette.forest,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (_resources.isEmpty)
-                    const Text(
-                      'No learning resources attached yet.',
-                      style: TextStyle(color: SkillBridgePalette.muted),
-                    )
-                  else
-                    for (final res in _resources) ...[
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: SkillBridgePalette.border),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    res.title,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      color: SkillBridgePalette.ink,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${res.sourceName} · ${res.resourceType.name}',
-                                    style: const TextStyle(
-                                      fontSize: 11.5,
-                                      color: SkillBridgePalette.muted,
-                                    ),
-                                  ),
-                                ],
                               ),
-                            ),
-                            IconButton(
-                              tooltip: 'Open / copy link',
-                              onPressed: () => showSafeUrlDialog(
-                                context,
-                                title: res.title,
-                                rawUrl: res.resourceUrl,
+                            )
+                          else
+                            for (int i = 0; i < detail.steps.length; i++)
+                              _StepCard(
+                                step: detail.steps[i],
+                                index: i,
+                                total: detail.steps.length,
+                                lesson: LessonCurriculum.forStep(
+                                  step: detail.steps[i],
+                                  roadmapTitle: detail.roadmap.title,
+                                ),
+                                onOpenLesson: () => _openStepLesson(i),
+                                onMoveUp: i > 0
+                                    ? () => _moveStep(i, i - 1)
+                                    : null,
+                                onMoveDown: i < detail.steps.length - 1
+                                    ? () => _moveStep(i, i + 1)
+                                    : null,
+                                onEdit: () =>
+                                    _openStepForm(existing: detail.steps[i]),
+                                onComplete: () =>
+                                    _completeStep(detail.steps[i]),
+                                onAttachResource: () =>
+                                    _attachResource(detail.steps[i]),
                               ),
-                              icon: const Icon(
-                                Icons.open_in_new,
-                                size: 18,
-                                color: SkillBridgePalette.sage,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Step history (read-only)',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: SkillBridgePalette.forest,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (detail.history.isEmpty)
-                    const Text(
-                      'No step history recorded yet.',
-                      style: TextStyle(color: SkillBridgePalette.muted),
-                    )
-                  else
-                    for (final entry in detail.history) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: SkillBridgePalette.warmPaper,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: SkillBridgePalette.border),
-                        ),
-                        child: Text(
-                          '${entry.previousStatus?.name ?? "new"} → ${entry.newStatus.name}'
-                          '${entry.note != null ? " · ${entry.note}" : ""}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: SkillBridgePalette.ink,
+                          const SizedBox(height: 28),
+                          const SkillBridgeSectionHeader(
+                            eyebrow: 'Attached',
+                            title: 'Saved step resources',
                           ),
-                        ),
+                          if (_resources.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 14),
+                              child: Text(
+                                'No custom links attached yet. Every step already includes curated topic-specific resources inside its lesson.',
+                                style: TextStyle(
+                                  color: SkillBridgePalette.muted,
+                                ),
+                              ),
+                            )
+                          else
+                            for (final res in _resources)
+                              InkWell(
+                                onTap: () => openSafeResourceUrl(
+                                  context,
+                                  title: res.title,
+                                  rawUrl: res.resourceUrl,
+                                ),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  decoration: const BoxDecoration(
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: SkillBridgePalette.border,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              res.title,
+                                              style: SkillBridgeType.label(
+                                                size: 13.8,
+                                                color: SkillBridgePalette.ink,
+                                                weight: FontWeight.w700,
+                                              ),
+                                            ),
+                                            Text(
+                                              '${res.sourceName} · ${res.resourceType.name}',
+                                              style: SkillBridgeType.body(
+                                                size: 11.8,
+                                                color: SkillBridgePalette.muted,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const Icon(
+                                        Icons.open_in_new,
+                                        size: 16,
+                                        color: SkillBridgePalette.forest,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          const SizedBox(height: 28),
+                          const SkillBridgeSectionHeader(
+                            eyebrow: 'Audit Log',
+                            title: 'Step history (read-only)',
+                          ),
+                          const SizedBox(height: 8),
+                          if (detail.history.isEmpty)
+                            const Text(
+                              'No step history recorded yet.',
+                              style: TextStyle(color: SkillBridgePalette.muted),
+                            )
+                          else
+                            for (final entry in detail.history.where(
+                              (h) =>
+                                  !(h.note?.startsWith(
+                                        StepStudyProgress.markerPrefix,
+                                      ) ??
+                                      false),
+                            ))
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
+                                decoration: const BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: SkillBridgePalette.border,
+                                    ),
+                                  ),
+                                ),
+                                child: Text(
+                                  '${entry.previousStatus?.name ?? "new"} → ${entry.newStatus.name}'
+                                  '${entry.note != null ? " · ${entry.note}" : ""}',
+                                  style: SkillBridgeType.body(
+                                    size: 12.2,
+                                    color: SkillBridgePalette.muted,
+                                  ),
+                                ),
+                              ),
+                        ],
                       ),
-                      const SizedBox(height: 6),
-                    ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -668,6 +737,8 @@ class _StepCard extends StatelessWidget {
   final LearningRoadmapStep step;
   final int index;
   final int total;
+  final StepLessonPlan lesson;
+  final VoidCallback onOpenLesson;
   final VoidCallback? onMoveUp;
   final VoidCallback? onMoveDown;
   final VoidCallback onEdit;
@@ -678,6 +749,8 @@ class _StepCard extends StatelessWidget {
     required this.step,
     required this.index,
     required this.total,
+    required this.lesson,
+    required this.onOpenLesson,
     required this.onMoveUp,
     required this.onMoveDown,
     required this.onEdit,
@@ -688,110 +761,185 @@ class _StepCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final completed = step.status == RoadmapStepStatus.completed;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: SkillBridgePalette.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 13,
-                backgroundColor: completed
-                    ? SkillBridgePalette.forest
-                    : SkillBridgePalette.softSage,
-                child: Text(
-                  '${index + 1}',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                    color: completed ? Colors.white : SkillBridgePalette.forest,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  step.title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: SkillBridgePalette.ink,
-                  ),
-                ),
-              ),
-              if (onMoveUp != null)
-                IconButton(
-                  tooltip: 'Move up',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onMoveUp,
-                  icon: const Icon(Icons.arrow_upward, size: 17),
-                ),
-              if (onMoveDown != null)
-                IconButton(
-                  tooltip: 'Move down',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onMoveDown,
-                  icon: const Icon(Icons.arrow_downward, size: 17),
-                ),
-            ],
+    return InkWell(
+      onTap: onOpenLesson,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 4),
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: SkillBridgePalette.border),
           ),
-          const SizedBox(height: 6),
-          Text(
-            step.learningObjective,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: SkillBridgePalette.muted,
-              height: 1.4,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: completed
+                        ? SkillBridgePalette.forest
+                        : SkillBridgePalette.warmPaper,
+                    border: Border.all(
+                      color: completed
+                          ? SkillBridgePalette.forest
+                          : SkillBridgePalette.rule,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Center(
+                    child: completed
+                        ? const Icon(Icons.check, size: 15, color: Colors.white)
+                        : Text(
+                            '0${index + 1}',
+                            style: SkillBridgeType.mono(
+                              size: 10.5,
+                              color: SkillBridgePalette.forest,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          if (step.completionEvidence != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Evidence (user-provided): ${step.completionEvidence}',
-              style: const TextStyle(
-                fontSize: 11.5,
-                color: SkillBridgePalette.sage,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        '${lesson.concepts.length} concepts · ${lesson.resources.length} resources · ${lesson.exercises.length} practice',
+                        style: SkillBridgeType.eyebrow(
+                          size: 9.8,
+                          color: SkillBridgePalette.sage,
+                        ),
+                      ),
+                      if (completed)
+                        const SkillBridgePill(
+                          label: 'Completed',
+                          background: SkillBridgePalette.softSage,
+                          foreground: SkillBridgePalette.forest,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    step.title,
+                    style: SkillBridgeType.heading(
+                      size: 20,
+                      color: SkillBridgePalette.forest,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    step.learningObjective,
+                    style: SkillBridgeType.body(
+                      size: 13.4,
+                      color: SkillBridgePalette.muted,
+                      height: 1.44,
+                    ),
+                  ),
+                  if (step.completionEvidence != null &&
+                      step.completionEvidence!.trim().isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Evidence (self-reported): ${step.completionEvidence}',
+                      style: SkillBridgeType.body(
+                        size: 12,
+                        color: SkillBridgePalette.sage,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      ElevatedButton.icon(
+                        onPressed: onOpenLesson,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: SkillBridgePalette.forest,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                        icon: const Icon(Icons.menu_book_outlined, size: 15),
+                        label: Text(
+                          completed ? 'Review lesson' : 'Open lesson',
+                          style: SkillBridgeType.label(
+                            size: 12,
+                            color: Colors.white,
+                            weight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (!completed)
+                        TextButton(
+                          onPressed: onComplete,
+                          child: const Text('Quick complete'),
+                        ),
+                      PopupMenuButton<String>(
+                        tooltip: 'Step actions',
+                        icon: const Icon(
+                          Icons.more_horiz,
+                          size: 18,
+                          color: SkillBridgePalette.muted,
+                        ),
+                        onSelected: (value) {
+                          switch (value) {
+                            case 'edit':
+                              onEdit();
+                            case 'resource':
+                              onAttachResource();
+                            case 'up':
+                              onMoveUp?.call();
+                            case 'down':
+                              onMoveDown?.call();
+                          }
+                        },
+                        itemBuilder: (_) => [
+                          const PopupMenuItem(
+                            value: 'edit',
+                            child: Text('Edit step'),
+                          ),
+                          const PopupMenuItem(
+                            value: 'resource',
+                            child: Text('Attach resource link'),
+                          ),
+                          if (onMoveUp != null)
+                            const PopupMenuItem(
+                              value: 'up',
+                              child: Text('Move up'),
+                            ),
+                          if (onMoveDown != null)
+                            const PopupMenuItem(
+                              value: 'down',
+                              child: Text('Move down'),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              SkillBridgePill(
-                label: step.status.name,
-                background: completed
-                    ? const Color(0xFFDDE8E1)
-                    : SkillBridgePalette.warmPaper,
-                foreground: completed
-                    ? SkillBridgePalette.forest
-                    : SkillBridgePalette.olive,
-              ),
-              TextButton.icon(
-                onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined, size: 15),
-                label: const Text('Edit'),
-              ),
-              TextButton.icon(
-                onPressed: onAttachResource,
-                icon: const Icon(Icons.link, size: 15),
-                label: const Text('Resource'),
-              ),
-              if (!completed)
-                TextButton.icon(
-                  onPressed: onComplete,
-                  icon: const Icon(Icons.check_circle_outline, size: 15),
-                  label: const Text('Complete'),
-                ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

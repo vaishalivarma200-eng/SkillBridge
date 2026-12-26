@@ -126,49 +126,52 @@ class MyLearningSectionSwitch extends StatelessWidget {
       (SkillBridgeSection.skills, 'Skills'),
       (SkillBridgeSection.learningRoadmaps, 'Plan'),
     ];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: SkillBridgePalette.warmPaper,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: SkillBridgePalette.border),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: const BoxDecoration(
+        color: SkillBridgePalette.linen,
+        border: Border(
+          bottom: BorderSide(color: SkillBridgePalette.rule),
         ),
-        child: Row(
-          children: [
-            for (final tab in tabs)
-              Expanded(
-                child: Material(
-                  color: currentSection == tab.$1
-                      ? SkillBridgePalette.forest
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(10),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => _switchTo(context, tab.$1),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Center(
-                        child: Text(
-                          tab.$2,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
-                            color: currentSection == tab.$1
-                                ? Colors.white
-                                : SkillBridgePalette.forest,
-                          ),
-                        ),
+      ),
+      child: Row(
+        children: [
+          for (final tab in tabs)
+            Expanded(
+              child: InkWell(
+                onTap: () => _switchTo(context, tab.$1),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: currentSection == tab.$1
+                            ? SkillBridgePalette.forest
+                            : Colors.transparent,
+                        width: 2.5,
+                      ),
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      tab.$2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: SkillBridgeType.label(
+                        size: 12.8,
+                        weight: currentSection == tab.$1
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: currentSection == tab.$1
+                            ? SkillBridgePalette.forest
+                            : SkillBridgePalette.muted,
                       ),
                     ),
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

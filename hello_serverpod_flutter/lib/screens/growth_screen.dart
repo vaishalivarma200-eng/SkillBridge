@@ -378,13 +378,13 @@ class _GrowthScreenState extends State<GrowthScreen> {
               style: TextStyle(color: SkillBridgePalette.muted),
             )
           else
-            for (final m in summary.milestones) ...[
+            for (final m in summary.milestones)
               Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: SkillBridgePalette.border),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: SkillBridgePalette.border),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -394,23 +394,27 @@ class _GrowthScreenState extends State<GrowthScreen> {
                         Expanded(
                           child: Text(
                             m.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: SkillBridgePalette.ink,
+                            style: SkillBridgeType.heading(
+                              size: 19,
+                              color: SkillBridgePalette.forest,
                             ),
                           ),
                         ),
                         IconButton(
                           tooltip: 'Edit',
                           onPressed: () => _openMilestoneForm(existing: m),
-                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          icon: const Icon(
+                            Icons.edit_outlined,
+                            size: 18,
+                            color: SkillBridgePalette.sage,
+                          ),
                         ),
                       ],
                     ),
                     Text(
                       m.description,
-                      style: const TextStyle(
-                        fontSize: 12.5,
+                      style: SkillBridgeType.body(
+                        size: 13.2,
                         color: SkillBridgePalette.muted,
                       ),
                     ),
@@ -438,8 +442,6 @@ class _GrowthScreenState extends State<GrowthScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
-            ],
         ],
       ),
     );
@@ -477,34 +479,28 @@ class _GrowthScreenState extends State<GrowthScreen> {
               style: TextStyle(color: SkillBridgePalette.muted),
             )
           else
-            for (final ev in summary.evidence) ...[
+            for (final ev in summary.evidence)
               Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: SkillBridgePalette.border),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: SkillBridgePalette.border),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Expanded(
-                          child: Text(
-                            ev.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: SkillBridgePalette.ink,
-                            ),
-                          ),
-                        ),
                         SkillBridgePill(
                           label: ev.verificationStatus.name,
                           background:
                               ev.verificationStatus ==
                                   SkillVerificationStatus.independentlyEvidenced
-                              ? const Color(0xFFDDE8E1)
+                              ? SkillBridgePalette.softSage
                               : SkillBridgePalette.amberBg,
                           foreground:
                               ev.verificationStatus ==
@@ -514,33 +510,41 @@ class _GrowthScreenState extends State<GrowthScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 5),
+                    Text(
+                      ev.title,
+                      style: SkillBridgeType.heading(
+                        size: 19,
+                        color: SkillBridgePalette.forest,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
                     Text(
                       ev.description,
-                      style: const TextStyle(
-                        fontSize: 12.5,
+                      style: SkillBridgeType.body(
+                        size: 13.2,
                         color: SkillBridgePalette.muted,
                       ),
                     ),
                     if (ev.verificationStatus !=
                         SkillVerificationStatus.independentlyEvidenced) ...[
-                      const SizedBox(height: 6),
-                      const Text(
+                      const SizedBox(height: 4),
+                      Text(
                         'Pending trusted server-side verification.',
-                        style: TextStyle(
-                          fontSize: 11.5,
+                        style: SkillBridgeType.body(
+                          size: 11.8,
                           color: SkillBridgePalette.sand,
                         ),
                       ),
                     ],
                     const SizedBox(height: 6),
                     Wrap(
-                      spacing: 4,
+                      spacing: 6,
                       children: [
                         TextButton.icon(
                           onPressed: () => _showAuditTrail(ev),
                           icon: const Icon(Icons.history, size: 16),
-                          label: const Text('View audit trail'),
+                          label: const Text('Audit trail'),
                         ),
                         if (ev.id != null)
                           TextButton.icon(
@@ -560,8 +564,6 @@ class _GrowthScreenState extends State<GrowthScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
-            ],
         ],
       ),
     );
@@ -590,45 +592,43 @@ class _GrowthScreenState extends State<GrowthScreen> {
               style: TextStyle(color: SkillBridgePalette.muted),
             )
           else
-            for (final entry in summary.skillHistory) ...[
+            for (final entry in summary.skillHistory)
               Container(
-                padding: const EdgeInsets.all(13),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: SkillBridgePalette.border),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: SkillBridgePalette.border),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       entry.skillNameSnapshot,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: SkillBridgePalette.ink,
+                      style: SkillBridgeType.heading(
+                        size: 18,
+                        color: SkillBridgePalette.forest,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       entry.newProficiencyDescription,
-                      style: const TextStyle(
-                        fontSize: 12.5,
+                      style: SkillBridgeType.body(
+                        size: 13,
                         color: SkillBridgePalette.muted,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Status: ${entry.newVerificationStatus.name}',
-                      style: const TextStyle(
-                        fontSize: 11.5,
+                      'STATUS: ${entry.newVerificationStatus.name.toUpperCase()}',
+                      style: SkillBridgeType.eyebrow(
+                        size: 9.5,
                         color: SkillBridgePalette.sage,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
-            ],
         ],
       ),
     );
@@ -636,20 +636,23 @@ class _GrowthScreenState extends State<GrowthScreen> {
 
   Widget _noteCard(String title, List<String> items, String emptyText) {
     return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: SkillBridgePalette.border),
+      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+      decoration: const BoxDecoration(
+        color: SkillBridgePalette.purePaper,
+        border: Border(
+          left: BorderSide(color: SkillBridgePalette.forest, width: 3),
+          top: BorderSide(color: SkillBridgePalette.border),
+          right: BorderSide(color: SkillBridgePalette.border),
+          bottom: BorderSide(color: SkillBridgePalette.border),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
+            style: SkillBridgeType.heading(
+              size: 18,
               color: SkillBridgePalette.forest,
             ),
           ),
@@ -657,8 +660,8 @@ class _GrowthScreenState extends State<GrowthScreen> {
           if (items.isEmpty)
             Text(
               emptyText,
-              style: const TextStyle(
-                fontSize: 12.5,
+              style: SkillBridgeType.body(
+                size: 13,
                 color: SkillBridgePalette.muted,
               ),
             )

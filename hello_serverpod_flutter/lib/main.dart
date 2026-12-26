@@ -7,6 +7,7 @@ import 'horizontal_stream.dart';
 import 'repositories/profile_repository.dart';
 import 'screens/auth_screen.dart';
 import 'screens/profile_screen.dart';
+import 'widgets/skillbridge_ui.dart';
 
 /// Named route paths for SkillBridge Web and native navigation.
 abstract final class SkillBridgeRoutes {
@@ -219,11 +220,43 @@ class _MyAppState extends State<MyApp> {
       navigatorKey: _navigatorKey,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF244B3A),
+          seedColor: SkillBridgePalette.forest,
+          primary: SkillBridgePalette.forest,
+          secondary: SkillBridgePalette.sage,
+          surface: SkillBridgePalette.warmPaper,
           brightness: Brightness.light,
         ),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF4F1E8),
+        scaffoldBackgroundColor: SkillBridgePalette.linen,
+        textTheme: SkillBridgeType.buildTextTheme(),
+        appBarTheme: AppBarTheme(
+          backgroundColor: SkillBridgePalette.linen,
+          foregroundColor: SkillBridgePalette.forest,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          titleTextStyle: SkillBridgeType.heading(size: 21),
+        ),
+        dividerTheme: const DividerThemeData(
+          color: SkillBridgePalette.rule,
+          thickness: 1,
+          space: 1,
+        ),
+        navigationBarTheme: NavigationBarThemeData(
+          backgroundColor: SkillBridgePalette.warmPaper,
+          indicatorColor: SkillBridgePalette.softSage,
+          elevation: 0,
+          height: 66,
+          labelTextStyle: WidgetStateProperty.resolveWith((states) {
+            final selected = states.contains(WidgetState.selected);
+            return SkillBridgeType.label(
+              size: 11.2,
+              weight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected
+                  ? SkillBridgePalette.forest
+                  : SkillBridgePalette.muted,
+            );
+          }),
+        ),
       ),
       initialRoute: SkillBridgeRoutes.authLanding,
       onGenerateRoute: _onGenerateRoute,

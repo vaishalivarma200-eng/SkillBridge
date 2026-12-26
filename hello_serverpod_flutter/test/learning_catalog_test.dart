@@ -95,19 +95,24 @@ void main() {
     });
 
     test(
-      'every path includes 4 verified resource providers, checkpoints, and suggested study effort',
+      'every path includes topic-specific resources (no bare homepages), checkpoints, and suggested study effort',
       () {
+        const bareHomepages = {
+          'https://www.geeksforgeeks.org/',
+          'https://developer.mozilla.org/',
+          'https://www.freecodecamp.org/',
+        };
         for (final path in SkillBridgeCatalog.learningPaths) {
           final resources = SkillBridgeCatalog.resourcesForPath(path);
-          expect(resources.length, equals(4));
-          expect(
-            resources.map((r) => r.url).toList(),
-            containsAll([
-              'https://www.geeksforgeeks.org/',
-              'https://developer.mozilla.org/',
-              'https://www.freecodecamp.org/',
-            ]),
-          );
+          expect(resources.length, greaterThanOrEqualTo(3));
+          for (final res in resources) {
+            expect(
+              bareHomepages.contains(res.url),
+              isFalse,
+              reason: 'Bare homepage found for ${path.id}: ${res.url}',
+            );
+            expect(res.url, startsWith('https://'));
+          }
           expect(path.whoShouldLearn, isNotEmpty);
           expect(path.officialDocsUrl, startsWith('https://'));
           for (final topic in path.topics) {

@@ -323,89 +323,128 @@ class _RoadmapsScreenState extends State<RoadmapsScreen> {
                 : RefreshIndicator(
                     color: SkillBridgePalette.forest,
                     onRefresh: _load,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
-                      itemCount: _roadmaps.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final roadmap = _roadmaps[index];
-                        final badge = _roadmapStatusBadge(roadmap.status);
-                        return Material(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(18),
-                            onTap: roadmap.id == null
-                                ? null
-                                : () => _openDetail(roadmap.id!),
-                            child: Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: SkillBridgePalette.border,
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          roadmap.title,
-                                          style: const TextStyle(
-                                            fontSize: 15.5,
-                                            fontWeight: FontWeight.w800,
-                                            color: SkillBridgePalette.ink,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
+                      children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 820),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final roadmap in _roadmaps)
+                                  Builder(
+                                    builder: (_) {
+                                      final badge = _roadmapStatusBadge(
+                                        roadmap.status,
+                                      );
+                                      final isAi = roadmap.description.contains(
+                                        'gemini:',
+                                      );
+                                      return InkWell(
+                                        onTap: roadmap.id == null
+                                            ? null
+                                            : () => _openDetail(roadmap.id!),
+                                        child: Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 18,
+                                          ),
+                                          decoration: const BoxDecoration(
+                                            border: Border(
+                                              bottom: BorderSide(
+                                                color:
+                                                    SkillBridgePalette.border,
+                                              ),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Wrap(
+                                                      spacing: 8,
+                                                      runSpacing: 4,
+                                                      crossAxisAlignment:
+                                                          WrapCrossAlignment
+                                                              .center,
+                                                      children: [
+                                                        Text(
+                                                          (isAi
+                                                                  ? 'AI DRAFT'
+                                                                  : 'GUIDED PLAN')
+                                                              .toUpperCase(),
+                                                          style: SkillBridgeType.eyebrow(
+                                                            size: 9.8,
+                                                            color: isAi
+                                                                ? SkillBridgePalette
+                                                                      .ochre
+                                                                : SkillBridgePalette
+                                                                      .sage,
+                                                          ),
+                                                        ),
+                                                        SkillBridgePill(
+                                                          label: badge.$1,
+                                                          background: badge.$2,
+                                                          foreground: badge.$3,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    const SizedBox(height: 6),
+                                                    Text(
+                                                      roadmap.title,
+                                                      style:
+                                                          SkillBridgeType.heading(
+                                                            size: 21,
+                                                            color:
+                                                                SkillBridgePalette
+                                                                    .forest,
+                                                          ),
+                                                    ),
+                                                    const SizedBox(height: 4),
+                                                    Text(
+                                                      roadmap.description,
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: SkillBridgeType.body(
+                                                        size: 13.4,
+                                                        color:
+                                                            SkillBridgePalette
+                                                                .muted,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              const Padding(
+                                                padding: EdgeInsets.only(
+                                                  top: 18,
+                                                ),
+                                                child: Icon(
+                                                  Icons.arrow_forward,
+                                                  size: 17,
+                                                  color:
+                                                      SkillBridgePalette.forest,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ),
-                                      SkillBridgePill(
-                                        label:
-                                            roadmap.description.contains(
-                                              'gemini:',
-                                            )
-                                            ? 'Gemini AI'
-                                            : 'Rule-based / Manual',
-                                        background:
-                                            roadmap.description.contains(
-                                              'gemini:',
-                                            )
-                                            ? const Color(0xFFDDE8E1)
-                                            : const Color(0xFFECEAE2),
-                                        foreground:
-                                            roadmap.description.contains(
-                                              'gemini:',
-                                            )
-                                            ? SkillBridgePalette.forest
-                                            : SkillBridgePalette.muted,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      SkillBridgePill(
-                                        label: badge.$1,
-                                        background: badge.$2,
-                                        foreground: badge.$3,
-                                      ),
-                                    ],
+                                      );
+                                    },
                                   ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    roadmap.description,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      height: 1.4,
-                                      color: SkillBridgePalette.muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              ],
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
                   ),
           ),

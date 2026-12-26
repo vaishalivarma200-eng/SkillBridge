@@ -237,18 +237,27 @@ class _SkillsScreenState extends State<SkillsScreen> {
                 : RefreshIndicator(
                     color: SkillBridgePalette.forest,
                     onRefresh: _loadSkills,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
-                      itemCount: _skills.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final skill = _skills[index];
-                        return _SkillCard(
-                          skill: skill,
-                          onEdit: () => _openSkillForm(existing: skill),
-                          onDelete: () => _confirmDelete(skill),
-                        );
-                      },
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+                      children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 840),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final skill in _skills)
+                                  _SkillCard(
+                                    skill: skill,
+                                    onEdit: () =>
+                                        _openSkillForm(existing: skill),
+                                    onDelete: () => _confirmDelete(skill),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
           ),
@@ -310,25 +319,51 @@ class _SkillCard extends StatelessWidget {
     final badge = _verificationBadge(skill.verificationStatus);
 
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: SkillBridgePalette.border),
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: SkillBridgePalette.border),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  skill.skillName,
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
-                    color: SkillBridgePalette.ink,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          skill.technologyCategory.toUpperCase(),
+                          style: SkillBridgeType.eyebrow(
+                            size: 9.8,
+                            color: SkillBridgePalette.sage,
+                          ),
+                        ),
+                        SkillBridgePill(
+                          label: _verificationLabel(skill.verificationStatus),
+                          background: badge.$1,
+                          foreground: badge.$2,
+                          icon: badge.$3,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      skill.skillName,
+                      style: SkillBridgeType.heading(
+                        size: 20,
+                        color: SkillBridgePalette.forest,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               IconButton(
@@ -337,7 +372,7 @@ class _SkillCard extends StatelessWidget {
                 onPressed: onEdit,
                 icon: const Icon(
                   Icons.edit_outlined,
-                  size: 19,
+                  size: 18,
                   color: SkillBridgePalette.sage,
                 ),
               ),
@@ -347,37 +382,19 @@ class _SkillCard extends StatelessWidget {
                 onPressed: onDelete,
                 icon: const Icon(
                   Icons.delete_outline,
-                  size: 19,
+                  size: 18,
                   color: SkillBridgePalette.errorFg,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              SkillBridgePill(
-                label: _verificationLabel(skill.verificationStatus),
-                background: badge.$1,
-                foreground: badge.$2,
-                icon: badge.$3,
-              ),
-              SkillBridgePill(
-                label: skill.technologyCategory,
-                background: SkillBridgePalette.warmPaper,
-                foreground: SkillBridgePalette.olive,
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Text(
             skill.proficiencyDescription,
-            style: const TextStyle(
-              fontSize: 13,
-              height: 1.45,
+            style: SkillBridgeType.body(
+              size: 13.4,
               color: SkillBridgePalette.muted,
+              height: 1.48,
             ),
           ),
           if (skill.evidenceType != SkillEvidenceType.none ||
@@ -385,29 +402,29 @@ class _SkillCard extends StatelessWidget {
             const SizedBox(height: 10),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+              decoration: const BoxDecoration(
                 color: SkillBridgePalette.warmPaper,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: SkillBridgePalette.border),
+                border: Border(
+                  left: BorderSide(color: SkillBridgePalette.sage, width: 2.5),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Evidence: ${_evidenceLabel(skill.evidenceType)}',
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
+                    'EVIDENCE · ${_evidenceLabel(skill.evidenceType).toUpperCase()}',
+                    style: SkillBridgeType.eyebrow(
+                      size: 9.5,
                       color: SkillBridgePalette.forest,
                     ),
                   ),
                   if (skill.evidenceReference != null) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       skill.evidenceReference!,
-                      style: const TextStyle(
-                        fontSize: 11.5,
+                      style: SkillBridgeType.body(
+                        size: 12.2,
                         color: SkillBridgePalette.sand,
                       ),
                     ),
@@ -416,9 +433,9 @@ class _SkillCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       skill.evidenceDescription!,
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        color: SkillBridgePalette.muted,
+                      style: SkillBridgeType.body(
+                        size: 12.4,
+                        color: SkillBridgePalette.ink,
                       ),
                     ),
                   ],

@@ -292,17 +292,25 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 : RefreshIndicator(
                     color: SkillBridgePalette.forest,
                     onRefresh: _loadGoals,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                      itemCount: _goals.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final goal = _goals[index];
-                        return _GoalCard(
-                          goal: goal,
-                          onTap: () => _openGoalDetails(goal),
-                        );
-                      },
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+                      children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 840),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final goal in _goals)
+                                  _GoalCard(
+                                    goal: goal,
+                                    onTap: () => _openGoalDetails(goal),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
           ),
@@ -355,75 +363,86 @@ class _GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = _statusColors(goal.status);
 
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: SkillBridgePalette.border),
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: SkillBridgePalette.border),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      goal.title,
-                      style: const TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        color: SkillBridgePalette.ink,
-                      ),
-                    ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  goal.category.toUpperCase(),
+                  style: SkillBridgeType.eyebrow(
+                    size: 9.8,
+                    color: SkillBridgePalette.sage,
                   ),
-                  const SizedBox(width: 8),
-                  SkillBridgePill(
-                    label: _statusLabel(goal.status),
-                    background: palette.$1,
-                    foreground: palette.$2,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                goal.description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.4,
-                  color: SkillBridgePalette.muted,
                 ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 10,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  SkillBridgePill(
-                    label: goal.category,
-                    background: SkillBridgePalette.warmPaper,
-                    foreground: SkillBridgePalette.olive,
-                    icon: Icons.label_outline,
-                  ),
-                  if (goal.targetDate != null)
-                    SkillBridgePill(
-                      label: 'Target ${_formatDate(goal.targetDate!)}',
-                      background: SkillBridgePalette.warmPaper,
-                      foreground: SkillBridgePalette.sand,
-                      icon: Icons.calendar_today_outlined,
+                SkillBridgePill(
+                  label: _statusLabel(goal.status),
+                  background: palette.$1,
+                  foreground: palette.$2,
+                ),
+                if (goal.targetDate != null)
+                  Text(
+                    'Target ${_formatDate(goal.targetDate!)}',
+                    style: SkillBridgeType.body(
+                      size: 11.4,
+                      color: SkillBridgePalette.sand,
                     ),
-                ],
-              ),
-            ],
-          ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        goal.title,
+                        style: SkillBridgeType.heading(
+                          size: 20,
+                          color: SkillBridgePalette.forest,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        goal.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: SkillBridgeType.body(
+                          size: 13.4,
+                          color: SkillBridgePalette.muted,
+                          height: 1.46,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Padding(
+                  padding: EdgeInsets.only(top: 10),
+                  child: Icon(
+                    Icons.arrow_forward,
+                    size: 16,
+                    color: SkillBridgePalette.sage,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

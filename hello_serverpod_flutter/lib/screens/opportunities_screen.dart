@@ -457,99 +457,122 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
                 : RefreshIndicator(
                     color: SkillBridgePalette.forest,
                     onRefresh: _load,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
-                      itemCount: _items.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final item = _items[index];
-                        final deadline = _deadlineBadge(
-                          item.applicationDeadline,
-                        );
-                        return Material(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(18),
-                            onTap: () => _openDetail(item),
-                            child: Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: SkillBridgePalette.border,
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          item.title,
-                                          style: const TextStyle(
-                                            fontSize: 15.5,
-                                            fontWeight: FontWeight.w800,
-                                            color: SkillBridgePalette.ink,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+                      children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 840),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final item in _items)
+                                  Builder(
+                                    builder: (_) {
+                                      final deadline = _deadlineBadge(
+                                        item.applicationDeadline,
+                                      );
+                                      return InkWell(
+                                        onTap: () => _openDetail(item),
+                                        child: Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 16,
+                                          ),
+                                          decoration: const BoxDecoration(
+                                            border: Border(
+                                              bottom: BorderSide(
+                                                color:
+                                                    SkillBridgePalette.border,
+                                              ),
+                                            ),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Wrap(
+                                                spacing: 8,
+                                                runSpacing: 4,
+                                                crossAxisAlignment:
+                                                    WrapCrossAlignment.center,
+                                                children: [
+                                                  Text(
+                                                    '${item.opportunityKind.name.toUpperCase()}  ·  ${item.organization.toUpperCase()}',
+                                                    style:
+                                                        SkillBridgeType.eyebrow(
+                                                          size: 9.8,
+                                                          color:
+                                                              SkillBridgePalette
+                                                                  .sage,
+                                                        ),
+                                                  ),
+                                                  SkillBridgePill(
+                                                    label: item.status.name,
+                                                    background:
+                                                        SkillBridgePalette
+                                                            .softSage,
+                                                    foreground:
+                                                        SkillBridgePalette
+                                                            .forest,
+                                                  ),
+                                                  if (deadline != null)
+                                                    SkillBridgePill(
+                                                      label: deadline.$1,
+                                                      background: deadline.$2,
+                                                      foreground: deadline.$3,
+                                                      icon:
+                                                          Icons.event_outlined,
+                                                    ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Text(
+                                                item.title,
+                                                style: SkillBridgeType.heading(
+                                                  size: 20,
+                                                  color:
+                                                      SkillBridgePalette.forest,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Wrap(
+                                                spacing: 10,
+                                                runSpacing: 4,
+                                                children: [
+                                                  Text(
+                                                    item
+                                                        .verificationStatus
+                                                        .name,
+                                                    style: SkillBridgeType.body(
+                                                      size: 12,
+                                                      color: SkillBridgePalette
+                                                          .amberFg,
+                                                    ),
+                                                  ),
+                                                  if (item.locationMode != null)
+                                                    Text(
+                                                      '· ${item.locationMode!}',
+                                                      style: SkillBridgeType.body(
+                                                        size: 12,
+                                                        color:
+                                                            SkillBridgePalette
+                                                                .sand,
+                                                      ),
+                                                    ),
+                                                ],
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ),
-                                      SkillBridgePill(
-                                        label: item.status.name,
-                                        background: SkillBridgePalette.softSage,
-                                        foreground: SkillBridgePalette.forest,
-                                      ),
-                                    ],
+                                      );
+                                    },
                                   ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    item.organization,
-                                    style: const TextStyle(
-                                      fontSize: 12.5,
-                                      color: SkillBridgePalette.sand,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Wrap(
-                                    spacing: 6,
-                                    runSpacing: 6,
-                                    children: [
-                                      SkillBridgePill(
-                                        label: item.opportunityKind.name,
-                                        background:
-                                            SkillBridgePalette.warmPaper,
-                                        foreground: SkillBridgePalette.olive,
-                                      ),
-                                      SkillBridgePill(
-                                        label: item.verificationStatus.name,
-                                        background: SkillBridgePalette.amberBg,
-                                        foreground: SkillBridgePalette.amberFg,
-                                      ),
-                                      if (item.locationMode != null)
-                                        SkillBridgePill(
-                                          label: item.locationMode!,
-                                          background:
-                                              SkillBridgePalette.warmPaper,
-                                          foreground: SkillBridgePalette.sand,
-                                          icon: Icons.location_on_outlined,
-                                        ),
-                                      if (deadline != null)
-                                        SkillBridgePill(
-                                          label: deadline.$1,
-                                          background: deadline.$2,
-                                          foreground: deadline.$3,
-                                          icon: Icons.event_outlined,
-                                        ),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                              ],
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
                   ),
           ),

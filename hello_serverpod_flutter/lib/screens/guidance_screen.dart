@@ -396,17 +396,25 @@ class _GuidanceScreenState extends State<GuidanceScreen> {
                 : RefreshIndicator(
                     color: SkillBridgePalette.forest,
                     onRefresh: _load,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
-                      itemCount: _recommendations.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final rec = _recommendations[index];
-                        return _GuidanceCard(
-                          recommendation: rec,
-                          onTap: () => _openDetail(rec),
-                        );
-                      },
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+                      children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 840),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final rec in _recommendations)
+                                  _GuidanceCard(
+                                    recommendation: rec,
+                                    onTap: () => _openDetail(rec),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
           ),
@@ -493,34 +501,43 @@ class _SixQuestionGuideCardState extends State<_SixQuestionGuideCard> {
     ];
 
     return Container(
-      decoration: BoxDecoration(
-        color: SkillBridgePalette.softSage,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFD5DFCF)),
+      decoration: const BoxDecoration(
+        color: SkillBridgePalette.purePaper,
+        border: Border(
+          left: BorderSide(color: SkillBridgePalette.forest, width: 3.5),
+          top: BorderSide(color: SkillBridgePalette.rule),
+          right: BorderSide(color: SkillBridgePalette.rule),
+          bottom: BorderSide(color: SkillBridgePalette.rule),
+        ),
       ),
       child: Column(
         children: [
           InkWell(
-            borderRadius: BorderRadius.circular(16),
             onTap: () => setState(() => _expanded = !_expanded),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.assistant_direction_outlined,
-                    size: 18,
-                    color: SkillBridgePalette.forest,
-                  ),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text(
-                      'Beginner Next-Step Guide (6 answers from your data)',
-                      style: TextStyle(
-                        fontSize: 12.6,
-                        fontWeight: FontWeight.w800,
-                        color: SkillBridgePalette.forest,
-                      ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'BEGINNER GUIDE',
+                          style: SkillBridgeType.eyebrow(
+                            size: 9.5,
+                            color: SkillBridgePalette.ochre,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '6 answers grounded in your real data',
+                          style: SkillBridgeType.heading(
+                            size: 16.5,
+                            color: SkillBridgePalette.forest,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   Icon(
@@ -585,86 +602,76 @@ class _GuidanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final priority = _priorityStyle(recommendation.priority);
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: SkillBridgePalette.border),
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: SkillBridgePalette.border),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      recommendation.title,
-                      style: const TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        color: SkillBridgePalette.ink,
-                      ),
-                    ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 5,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  _typeLabel(recommendation.recommendationType).toUpperCase(),
+                  style: SkillBridgeType.eyebrow(
+                    size: 9.8,
+                    color: SkillBridgePalette.sage,
                   ),
-                  const SizedBox(width: 8),
-                  SkillBridgePill(
-                    label: priority.$1,
-                    background: priority.$2,
-                    foreground: priority.$3,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                recommendation.suggestedAction,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.4,
-                  color: SkillBridgePalette.muted,
                 ),
+                SkillBridgePill(
+                  label: priority.$1,
+                  background: priority.$2,
+                  foreground: priority.$3,
+                ),
+                SkillBridgePill(
+                  label: _isGeminiGuidance(recommendation)
+                      ? 'Gemini AI'
+                      : 'Rule-based',
+                  background: _isGeminiGuidance(recommendation)
+                      ? SkillBridgePalette.softSage
+                      : SkillBridgePalette.warmPaper,
+                  foreground: _isGeminiGuidance(recommendation)
+                      ? SkillBridgePalette.forest
+                      : SkillBridgePalette.muted,
+                  icon: _isGeminiGuidance(recommendation)
+                      ? Icons.auto_awesome
+                      : Icons.rule_outlined,
+                ),
+                SkillBridgePill(
+                  label: _statusLabel(recommendation.status),
+                  background: SkillBridgePalette.softSage,
+                  foreground: SkillBridgePalette.forest,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              recommendation.title,
+              style: SkillBridgeType.heading(
+                size: 20,
+                color: SkillBridgePalette.forest,
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  SkillBridgePill(
-                    label: _typeLabel(recommendation.recommendationType),
-                    background: SkillBridgePalette.warmPaper,
-                    foreground: SkillBridgePalette.olive,
-                  ),
-                  SkillBridgePill(
-                    label: _isGeminiGuidance(recommendation)
-                        ? 'Gemini AI'
-                        : 'Rule-based',
-                    background: _isGeminiGuidance(recommendation)
-                        ? const Color(0xFFDDE8E1)
-                        : const Color(0xFFECEAE2),
-                    foreground: _isGeminiGuidance(recommendation)
-                        ? SkillBridgePalette.forest
-                        : SkillBridgePalette.muted,
-                    icon: _isGeminiGuidance(recommendation)
-                        ? Icons.auto_awesome
-                        : Icons.rule_outlined,
-                  ),
-                  SkillBridgePill(
-                    label: _statusLabel(recommendation.status),
-                    background: SkillBridgePalette.softSage,
-                    foreground: SkillBridgePalette.forest,
-                  ),
-                ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              recommendation.suggestedAction,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: SkillBridgeType.body(
+                size: 13.4,
+                height: 1.46,
+                color: SkillBridgePalette.muted,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

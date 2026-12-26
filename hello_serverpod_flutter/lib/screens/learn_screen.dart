@@ -4,6 +4,7 @@ import 'package:hello_serverpod_client/hello_serverpod_client.dart';
 import '../client.dart';
 import '../core/api_error.dart';
 import '../core/learning_catalog.dart';
+import '../core/resource_resolver.dart';
 import '../core/safe_url.dart';
 import '../core/skill_progress_sync.dart';
 import '../navigation/skillbridge_nav.dart';
@@ -16,6 +17,7 @@ import '../widgets/guest_sign_in_sheet.dart';
 import '../widgets/skillbridge_ui.dart';
 import 'practice_screen.dart';
 import 'roadmap_detail_screen.dart';
+import 'roadmap_step_screen.dart';
 
 /// Dedicated beginner-friendly **Learn** hub connected directly to the
 /// existing `profile`, `skill`, `learningGoal`, `roadmap`, and
@@ -212,14 +214,29 @@ class _LearnScreenState extends State<LearnScreen> {
               createdStep.id != null &&
               template.officialDocsUrl.isNotEmpty) {
             try {
+              final resolved = ResourceResolver.resolve(
+                technology: template.domainLabel,
+                topic: topic.title,
+                roadmapTitle: template.title,
+              );
+              final primaryDoc = resolved.firstWhere(
+                (r) => !r.isSearchLink,
+                orElse: () => ResolvedResource(
+                  title: template.officialDocsLabel,
+                  provider: template.officialDocsLabel,
+                  url: template.officialDocsUrl,
+                  teaches: 'Official documentation for ${template.title}.',
+                  kind: ResourceKind.officialDocs,
+                ),
+              );
               await _roadmapRepo.attachResourceToStep(
                 stepId: createdStep.id!,
-                title: template.officialDocsLabel,
-                description: 'Official documentation for ${template.title}.',
-                resourceUrl: template.officialDocsUrl,
-                resourceType: ResourceType.officialDocumentation,
+                title: primaryDoc.title,
+                description: primaryDoc.teaches,
+                resourceUrl: primaryDoc.url,
+                resourceType: primaryDoc.kind.toServerType,
                 technologyDomain: template.domain,
-                sourceName: template.officialDocsLabel,
+                sourceName: primaryDoc.provider,
                 verificationStatus: EvidenceStatus.sourceProvided,
               );
             } catch (_) {
@@ -339,143 +356,131 @@ class _LearnScreenState extends State<LearnScreen> {
                     color: SkillBridgePalette.forest,
                     onRefresh: _load,
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 44),
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: SkillBridgePalette.softSage,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: const Color(0xFFD5DFCF)),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'NOT SURE WHERE TO START?',
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  letterSpacing: 1.1,
-                                  fontWeight: FontWeight.w800,
-                                  color: SkillBridgePalette.sage,
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 880),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'GUIDED LEARNING',
+                                  style: SkillBridgeType.eyebrow(
+                                    color: SkillBridgePalette.ochre,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                _goals.isEmpty
-                                    ? 'Pick a guided path below — SkillBridge turns it into a real goal and step-by-step roadmap for you.'
-                                    : 'You have ${_goals.length} goal(s) and ${_roadmaps.length} roadmap(s). Explore more beginner paths or jump straight into Practice.',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  height: 1.42,
-                                  color: SkillBridgePalette.forest,
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Choose what to study next',
+                                  style: SkillBridgeType.display(size: 32),
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                _liveUpdateCount > 0
-                                    ? 'Recommendations consider your saved profile interests, skills, goals, and $_liveUpdateCount fetched tech update(s).'
-                                    : 'Recommendations consider your saved profile, skills, and goals. Sync Discover feeds to include live tech trends.',
-                                style: const TextStyle(
-                                  fontSize: 11.4,
-                                  height: 1.35,
-                                  color: SkillBridgePalette.muted,
+                                const SizedBox(height: 8),
+                                Text(
+                                  _goals.isEmpty
+                                      ? 'Pick any structured path below. SkillBridge turns it into a saved goal and step-by-step roadmap with real lessons, topic-specific resources, and practice.'
+                                      : 'You have ${_goals.length} goal(s) and ${_roadmaps.length} roadmap(s). Continue an active path, preview a lesson, or jump straight into Practice.',
+                                  style: SkillBridgeType.body(
+                                    size: 14,
+                                    color: SkillBridgePalette.muted,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 10),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 6,
-                                children: [
-                                  if (!widget.isGuest)
-                                    OutlinedButton.icon(
-                                      onPressed: () =>
-                                          navigateToSkillBridgeSection(
-                                            context,
-                                            SkillBridgeSection.profile,
+                                const SizedBox(height: 6),
+                                Text(
+                                  _liveUpdateCount > 0
+                                      ? 'Ordered from your saved interests, skills, goals, and $_liveUpdateCount fetched tech update(s).'
+                                      : 'Ordered from your saved profile, skills, and goals. Sync Discover feeds to include live tech shifts.',
+                                  style: SkillBridgeType.body(
+                                    size: 12.2,
+                                    color: SkillBridgePalette.sage,
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                Wrap(
+                                  spacing: 10,
+                                  runSpacing: 8,
+                                  children: [
+                                    if (!widget.isGuest)
+                                      OutlinedButton.icon(
+                                        onPressed: () =>
+                                            navigateToSkillBridgeSection(
+                                              context,
+                                              SkillBridgeSection.profile,
+                                            ),
+                                        icon: const Icon(Icons.tune, size: 15),
+                                        label: const Text(
+                                          'Edit tech interests',
+                                        ),
+                                        style: OutlinedButton.styleFrom(
+                                          foregroundColor:
+                                              SkillBridgePalette.forest,
+                                          side: const BorderSide(
+                                            color: SkillBridgePalette.rule,
                                           ),
-                                      icon: const Icon(Icons.tune, size: 15),
-                                      label: const Text(
-                                        'Edit tech interests',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
                                         ),
                                       ),
+                                    OutlinedButton.icon(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) => PracticeScreen(
+                                              isGuest: widget.isGuest,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      icon: const Icon(
+                                        Icons.psychology_outlined,
+                                        size: 16,
+                                      ),
+                                      label: const Text('Go to Practice'),
                                       style: OutlinedButton.styleFrom(
                                         foregroundColor:
                                             SkillBridgePalette.forest,
                                         side: const BorderSide(
-                                          color: Color(0xFFC6D2BF),
+                                          color: SkillBridgePalette.rule,
                                         ),
-                                        visualDensity: VisualDensity.compact,
-                                      ),
-                                    ),
-                                  OutlinedButton.icon(
-                                    onPressed: () {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (_) => PracticeScreen(
-                                            isGuest: widget.isGuest,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            8,
                                           ),
                                         ),
-                                      );
-                                    },
-                                    icon: const Icon(
-                                      Icons.psychology_outlined,
-                                      size: 16,
-                                    ),
-                                    label: const Text(
-                                      'Go to Practice',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor:
-                                          SkillBridgePalette.forest,
-                                      side: const BorderSide(
-                                        color: Color(0xFFC6D2BF),
-                                      ),
-                                      visualDensity: VisualDensity.compact,
+                                  ],
+                                ),
+                                const SizedBox(height: 28),
+                                const SkillBridgeSectionHeader(
+                                  eyebrow: 'Curated Paths',
+                                  title: 'Structured tracks for beginners',
+                                ),
+                                const SizedBox(height: 6),
+                                for (
+                                  int i = 0;
+                                  i < _recommendations.length;
+                                  i++
+                                )
+                                  _PathCard(
+                                    rec: _recommendations[i],
+                                    featured: i == 0,
+                                    busy: _startingPath,
+                                    onPreview: () =>
+                                        _openPathPreview(_recommendations[i]),
+                                    onStart: () => _startPath(
+                                      _recommendations[i].template,
                                     ),
                                   ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 18),
-                        const Text(
-                          'Recommended Learning Paths',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: SkillBridgePalette.forest,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Rule-based suggestions built from your interests, skills, and fetched updates (not fake AI scores).',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: SkillBridgePalette.muted,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        for (final rec in _recommendations)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _PathCard(
-                              rec: rec,
-                              busy: _startingPath,
-                              onPreview: () => _openPathPreview(rec),
-                              onStart: () => _startPath(rec.template),
+                                const SizedBox(height: 30),
+                                _buildCoreResourcesCard(context),
+                              ],
                             ),
                           ),
-                        const SizedBox(height: 8),
-                        _buildCoreResourcesCard(context),
+                        ),
                       ],
                     ),
                   ),
@@ -489,108 +494,121 @@ class _LearnScreenState extends State<LearnScreen> {
     final topPath = _recommendations.isNotEmpty
         ? _recommendations.first.template
         : SkillBridgeCatalog.learningPaths.first;
-    final resources = SkillBridgeCatalog.resourcesForPath(topPath);
+    final resources = ResourceResolver.resolveForPath(
+      pathTitle: topPath.title,
+      domainLabel: topPath.domainLabel,
+      officialDocsLabel: topPath.officialDocsLabel,
+      officialDocsUrl: topPath.officialDocsUrl,
+    );
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: SkillBridgePalette.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'TRUSTED LEARNING RESOURCES',
-            style: TextStyle(
-              fontSize: 10.5,
-              letterSpacing: 1.1,
-              fontWeight: FontWeight.w800,
-              color: SkillBridgePalette.sage,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SkillBridgeSectionHeader(
+          eyebrow: 'Topic-Specific References',
+          title: 'Resources for ${topPath.domainLabel}',
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Direct documentation pages and labeled provider searches matched to your top path — never bare homepages.',
+          style: SkillBridgeType.body(
+            size: 13,
+            color: SkillBridgePalette.muted,
           ),
-          const SizedBox(height: 4),
-          const Text(
-            'Tap any resource to preview and copy the verified official URL.',
-            style: TextStyle(
-              fontSize: 12,
-              color: SkillBridgePalette.muted,
+        ),
+        const SizedBox(height: 8),
+        for (final res in resources)
+          InkWell(
+            onTap: () => openSafeResourceUrl(
+              context,
+              title: res.title,
+              rawUrl: res.url,
             ),
-          ),
-          const SizedBox(height: 10),
-          for (final res in resources)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Material(
-                color: SkillBridgePalette.warmPaper,
-                borderRadius: BorderRadius.circular(12),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => showSafeUrlDialog(
-                    context,
-                    title: res.name,
-                    rawUrl: res.url,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Row(
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: SkillBridgePalette.border),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(
-                          Icons.menu_book_outlined,
-                          size: 18,
-                          color: SkillBridgePalette.forest,
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              res.provider.toUpperCase(),
+                              style: SkillBridgeType.eyebrow(
+                                size: 9.8,
+                                color: SkillBridgePalette.sage,
+                              ),
+                            ),
+                            SkillBridgePill(
+                              label: res.badgeLabel,
+                              background: res.isSearchLink
+                                  ? SkillBridgePalette.amberBg
+                                  : SkillBridgePalette.softSage,
+                              foreground: res.isSearchLink
+                                  ? SkillBridgePalette.amberFg
+                                  : SkillBridgePalette.forest,
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${res.name} · ${res.kindLabel}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: SkillBridgePalette.forest,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                res.description,
-                                style: const TextStyle(
-                                  fontSize: 11.6,
-                                  height: 1.35,
-                                  color: SkillBridgePalette.muted,
-                                ),
-                              ),
-                            ],
+                        const SizedBox(height: 4),
+                        Text(
+                          res.title,
+                          style: SkillBridgeType.heading(
+                            size: 17,
+                            color: SkillBridgePalette.ink,
                           ),
                         ),
-                        const Icon(
-                          Icons.open_in_new,
-                          size: 16,
-                          color: SkillBridgePalette.sage,
+                        const SizedBox(height: 2),
+                        Text(
+                          res.teaches,
+                          style: SkillBridgeType.body(
+                            size: 12.6,
+                            color: SkillBridgePalette.muted,
+                            height: 1.4,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ),
+                  const SizedBox(width: 10),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 12),
+                    child: Icon(
+                      Icons.open_in_new_rounded,
+                      size: 16,
+                      color: SkillBridgePalette.forest,
+                    ),
+                  ),
+                ],
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
 
 class _PathCard extends StatelessWidget {
   final RecommendedLearningPath rec;
+  final bool featured;
   final bool busy;
   final VoidCallback onPreview;
   final VoidCallback onStart;
 
   const _PathCard({
     required this.rec,
+    this.featured = false,
     required this.busy,
     required this.onPreview,
     required this.onStart,
@@ -599,138 +617,124 @@ class _PathCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final path = rec.template;
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onPreview,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: rec.matchedInterestCount > 0 && !rec.alreadyStarted
-                  ? const Color(0xFF9EB59B)
-                  : SkillBridgePalette.border,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  SkillBridgePill(
-                    label: path.domainLabel,
+    return InkWell(
+      onTap: onPreview,
+      child: Container(
+        width: double.infinity,
+        margin: featured ? const EdgeInsets.only(top: 10, bottom: 8) : null,
+        padding: featured
+            ? const EdgeInsets.all(20)
+            : const EdgeInsets.symmetric(vertical: 18, horizontal: 2),
+        decoration: featured
+            ? const BoxDecoration(
+                color: SkillBridgePalette.purePaper,
+                border: Border(
+                  left: BorderSide(color: SkillBridgePalette.forest, width: 4),
+                  top: BorderSide(color: SkillBridgePalette.rule),
+                  right: BorderSide(color: SkillBridgePalette.rule),
+                  bottom: BorderSide(color: SkillBridgePalette.rule),
+                ),
+              )
+            : const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: SkillBridgePalette.border),
+                ),
+              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 5,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  '${path.domainLabel.toUpperCase()}  ·  ${path.difficulty.toUpperCase()}  ·  ${path.topics.length} STEPS',
+                  style: SkillBridgeType.eyebrow(
+                    size: 10,
+                    color: featured
+                        ? SkillBridgePalette.ochre
+                        : SkillBridgePalette.sage,
+                  ),
+                ),
+                if (rec.alreadyStarted)
+                  const SkillBridgePill(
+                    label: 'Started',
                     background: SkillBridgePalette.softSage,
                     foreground: SkillBridgePalette.forest,
-                  ),
+                    icon: Icons.check_circle_outline,
+                  )
+                else if (rec.matchedLiveUpdateCount > 0)
                   SkillBridgePill(
-                    label: '${path.difficulty} · ${path.topics.length} steps',
-                    background: SkillBridgePalette.warmPaper,
-                    foreground: SkillBridgePalette.muted,
+                    label: '${rec.matchedLiveUpdateCount} trend match(es)',
+                    background: SkillBridgePalette.amberBg,
+                    foreground: SkillBridgePalette.amberFg,
                   ),
-                  if (rec.alreadyStarted)
-                    const SkillBridgePill(
-                      label: 'Started',
-                      background: Color(0xFFDDE8E1),
-                      foreground: SkillBridgePalette.forest,
-                      icon: Icons.check_circle_outline,
-                    )
-                  else if (rec.matchedLiveUpdateCount > 0)
-                    SkillBridgePill(
-                      label: '${rec.matchedLiveUpdateCount} trend match(es)',
-                      background: SkillBridgePalette.amberBg,
-                      foreground: SkillBridgePalette.amberFg,
-                      icon: Icons.trending_up_rounded,
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              path.title,
+              style: SkillBridgeType.heading(
+                size: featured ? 24 : 20,
+                color: SkillBridgePalette.forest,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              path.summary,
+              style: SkillBridgeType.body(
+                size: 13.8,
+                color: SkillBridgePalette.ink,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              rec.whySuggested,
+              style: SkillBridgeType.body(
+                size: 12.6,
+                color: SkillBridgePalette.muted,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ElevatedButton(
+                  onPressed: busy ? null : onStart,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: SkillBridgePalette.forest,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
                     ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                path.title,
-                style: const TextStyle(
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w800,
-                  color: SkillBridgePalette.forest,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                path.summary,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.42,
-                  color: SkillBridgePalette.ink,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: SkillBridgePalette.warmPaper,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  'Why suggested: ${rec.whySuggested}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    height: 1.38,
-                    color: SkillBridgePalette.sage,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  ElevatedButton.icon(
-                    onPressed: busy ? null : onStart,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: SkillBridgePalette.forest,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                    ),
-                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                    label: Text(
-                      rec.alreadyStarted
-                          ? 'Continue this path'
-                          : 'Start this path',
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  OutlinedButton(
-                    onPressed: onPreview,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: SkillBridgePalette.forest,
-                      side: const BorderSide(color: SkillBridgePalette.border),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                    ),
-                    child: const Text(
-                      'View topics',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  child: Text(
+                    rec.alreadyStarted ? 'Continue roadmap' : 'Start path',
+                    style: SkillBridgeType.label(
+                      size: 12.6,
+                      color: Colors.white,
+                      weight: FontWeight.w700,
                     ),
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+                TextButton(
+                  onPressed: onPreview,
+                  style: TextButton.styleFrom(
+                    foregroundColor: SkillBridgePalette.forest,
+                  ),
+                  child: const Text('Inspect syllabus →'),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -923,6 +927,59 @@ class _LearningPathDetailSheet extends StatelessWidget {
                               color: SkillBridgePalette.muted,
                             ),
                           ),
+                          const SizedBox(height: 6),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                visualDensity: VisualDensity.compact,
+                                foregroundColor: SkillBridgePalette.forest,
+                              ),
+                              onPressed: () {
+                                final now = DateTime.now().toUtc();
+                                final previewStep = LearningRoadmapStep(
+                                  roadmapId: 0,
+                                  authUserId: 'preview',
+                                  title: topic.title,
+                                  description: topic.studyHint,
+                                  learningObjective: topic.objective,
+                                  rationale: topic.rationale,
+                                  relatedSkillName: topic.relatedSkillName,
+                                  estimatedDuration: topic.estimatedDuration,
+                                  stepOrder: i,
+                                  status: RoadmapStepStatus.pending,
+                                  createdAt: now,
+                                  updatedAt: now,
+                                );
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => RoadmapStepScreen(
+                                      roadmapId: null,
+                                      roadmapTitle: path.title,
+                                      step: previewStep,
+                                      stepIndex: i,
+                                      totalSteps: path.topics.length,
+                                      isPreview: true,
+                                    ),
+                                  ),
+                                );
+                              },
+                              icon: const Icon(
+                                Icons.menu_book_outlined,
+                                size: 15,
+                              ),
+                              label: const Text(
+                                'Preview full lesson →',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     );
@@ -930,36 +987,64 @@ class _LearningPathDetailSheet extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 6),
-              _sectionTitle('Learning resources'),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final res in resources)
-                    ActionChip(
-                      avatar: const Icon(
-                        Icons.open_in_new,
-                        size: 14,
-                        color: SkillBridgePalette.forest,
+              _sectionTitle('Direct topic-specific resources'),
+              for (final res in resources)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: InkWell(
+                    onTap: () => openSafeResourceUrl(
+                      context,
+                      title: res.name,
+                      rawUrl: res.url,
+                    ),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
                       ),
-                      label: Text(
-                        res.name,
-                        style: const TextStyle(
-                          fontSize: 11.8,
-                          fontWeight: FontWeight.w700,
-                          color: SkillBridgePalette.forest,
-                        ),
+                      decoration: BoxDecoration(
+                        color: SkillBridgePalette.purePaper,
+                        border: Border.all(color: SkillBridgePalette.border),
+                        borderRadius: BorderRadius.circular(6),
                       ),
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: SkillBridgePalette.border),
-                      onPressed: () => showSafeUrlDialog(
-                        context,
-                        title: res.name,
-                        rawUrl: res.url,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  res.name,
+                                  style: const TextStyle(
+                                    fontSize: 12.6,
+                                    fontWeight: FontWeight.w700,
+                                    color: SkillBridgePalette.forest,
+                                  ),
+                                ),
+                                Text(
+                                  '${res.kindLabel} · ${res.description}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11.4,
+                                    color: SkillBridgePalette.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.open_in_new_rounded,
+                            size: 15,
+                            color: SkillBridgePalette.forest,
+                          ),
+                        ],
                       ),
                     ),
-                ],
-              ),
+                  ),
+                ),
               const SizedBox(height: 12),
               _sectionTitle('Practical project idea after this path'),
               Text(

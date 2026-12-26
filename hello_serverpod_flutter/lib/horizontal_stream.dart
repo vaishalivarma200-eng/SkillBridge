@@ -13,6 +13,7 @@ import 'repositories/guidance_repository.dart';
 import 'repositories/notification_repository.dart';
 import 'widgets/guest_sign_in_sheet.dart';
 import 'widgets/skillbridge_intro_sheet.dart';
+import 'widgets/skillbridge_ui.dart';
 
 class SkillBridgeStreamPage extends StatelessWidget {
   final bool isGuest;
@@ -392,58 +393,50 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome>
                   _buildGuestBanner(),
                 ],
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 28),
 
-                // 1. Personalized greeting
+                // 1. Editorial greeting masthead
                 Text(
-                  greeting,
-                  style: const TextStyle(
-                    fontSize: 28,
-                    height: 1.12,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF244B3A),
+                  widget.isGuest ? 'GUEST PREVIEW' : 'PERSONAL LEARNING STUDIO',
+                  style: SkillBridgeType.eyebrow(
+                    color: SkillBridgePalette.ochre,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  widget.isGuest
-                      ? 'Browse Discover, Learn paths, Practice tasks, and public Opportunities — create a free account whenever you want to save progress.'
-                      : 'Discover what is changing, learn with clear paths, practice by doing, and build real projects.',
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    height: 1.45,
-                    color: Color(0xFF65665D),
+                  greeting,
+                  style: SkillBridgeType.display(
+                    size: 36,
+                    height: 1.08,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: Text(
+                    widget.isGuest
+                        ? 'Explore live technology updates, guided paths, and practice exercises right away. Sign in only when you want to save progress.'
+                        : 'One calm workspace for what is changing in technology, what to study next, and real proof of what you build.',
+                    style: SkillBridgeType.body(
+                      size: 14.5,
+                      color: SkillBridgePalette.muted,
+                      height: 1.5,
+                    ),
                   ),
                 ),
 
-                const SizedBox(height: 16),
-
-                // 2. Single primary "Your Next Step" action
-                _buildPrimaryNextStepCard(ctx),
-
                 const SizedBox(height: 22),
 
-                // 3. Current learning journey (nature-inspired animated stream)
-                const Row(
-                  children: [
-                    Icon(
-                      Icons.route_outlined,
-                      size: 19,
-                      color: Color(0xFF456B55),
-                    ),
-                    SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        'YOUR LEARNING JOURNEY',
-                        style: TextStyle(
-                          fontSize: 12,
-                          letterSpacing: 1.4,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF315641),
-                        ),
-                      ),
-                    ),
-                  ],
+                // QUESTION 1: What should I do next?
+                _buildPrimaryNextStepCard(ctx),
+
+                const SizedBox(height: 34),
+
+                // Preserved animated Learning Journey stream
+                const SkillBridgeSectionHeader(
+                  eyebrow: 'Your Learning Journey',
+                  title: 'Five stages from discovery to proof',
+                  showRule: false,
                 ),
                 const SizedBox(height: 12),
                 _buildJourneyStream(selected),
@@ -451,20 +444,20 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome>
                 const SizedBox(height: 12),
                 _buildSelectedStageAction(selected),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 38),
 
-                // 4. Small selection of relevant technology updates (max 2)
+                // QUESTION 2: What is changing in technology that matters to me?
                 _buildUpdatesPreview(recentUpdates),
 
-                const SizedBox(height: 22),
+                const SizedBox(height: 36),
 
-                // 5. Compact learning & practice progress (single card, zero repeats)
+                // QUESTION 3: How am I progressing?
                 if (!widget.isGuest) ...[
                   _buildCompactProgressCard(ctx),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
                 ],
 
-                // 6. Relevant guidance link (never repeats "Your Next Step")
+                // Single understated link to the full 6-question guide
                 _buildGuidanceLinkCard(),
               ],
             ),
@@ -659,102 +652,100 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome>
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEAF0E8),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFD5DFCF)),
+      padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
+      decoration: const BoxDecoration(
+        color: SkillBridgePalette.purePaper,
+        border: Border(
+          left: BorderSide(color: SkillBridgePalette.forest, width: 4),
+          top: BorderSide(color: SkillBridgePalette.rule),
+          right: BorderSide(color: SkillBridgePalette.rule),
+          bottom: BorderSide(color: SkillBridgePalette.rule),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.assistant_direction_outlined,
-                color: Color(0xFF244B3A),
-                size: 17,
-              ),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  badge,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    letterSpacing: 1.1,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF315641),
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            '01  ·  $badge',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: SkillBridgeType.eyebrow(
+              color: SkillBridgePalette.ochre,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 17.5,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF244B3A),
+            style: SkillBridgeType.heading(
+              size: 26,
+              height: 1.16,
+              color: SkillBridgePalette.forest,
             ),
           ),
-          const SizedBox(height: 5),
-          Text(
-            body,
-            style: const TextStyle(
-              fontSize: 13,
-              height: 1.44,
-              color: Color(0xFF42694F),
+          const SizedBox(height: 8),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Text(
+              body,
+              style: SkillBridgeType.body(
+                size: 14,
+                height: 1.52,
+                color: SkillBridgePalette.ink,
+              ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 18),
           Wrap(
-            spacing: 8,
+            spacing: 12,
             runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               ElevatedButton(
                 onPressed: primaryAction,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF244B3A),
+                  backgroundColor: SkillBridgePalette.forest,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
+                    horizontal: 20,
+                    vertical: 13,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child: Text(
-                  primaryLabel,
-                  style: const TextStyle(
-                    fontSize: 12.8,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      primaryLabel,
+                      style: SkillBridgeType.label(
+                        size: 13.2,
+                        color: Colors.white,
+                        weight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.arrow_forward, size: 15),
+                  ],
                 ),
               ),
               if (secondaryLabel != null && secondaryAction != null)
-                OutlinedButton(
+                TextButton(
                   onPressed: secondaryAction,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF244B3A),
-                    side: const BorderSide(color: Color(0xFFC6D2BF)),
+                  style: TextButton.styleFrom(
+                    foregroundColor: SkillBridgePalette.forest,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      horizontal: 10,
+                      vertical: 10,
                     ),
                   ),
                   child: Text(
                     secondaryLabel,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                    style: SkillBridgeType.label(
+                      size: 13,
+                      color: SkillBridgePalette.sage,
+                      weight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -1015,63 +1006,54 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome>
   }
 
   Widget _buildSelectedStageAction(JourneyStage selected) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => navigateToSkillBridgeSection(
-          context,
-          _stageDestination(selectedStage),
+    return InkWell(
+      onTap: () => navigateToSkillBridgeSection(
+        context,
+        _stageDestination(selectedStage),
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: SkillBridgePalette.rule),
+          ),
         ),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE5E0D4)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF0E8),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(selected.icon, color: const Color(0xFF42694F)),
+        child: Row(
+          children: [
+            Text(
+              selected.title.toUpperCase(),
+              style: SkillBridgeType.eyebrow(
+                size: 10.5,
+                color: SkillBridgePalette.forest,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      selected.title,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF244B3A),
-                      ),
-                    ),
-                    Text(
-                      selected.detail,
-                      style: const TextStyle(
-                        fontSize: 11.8,
-                        color: Color(0xFF65665D),
-                      ),
-                    ),
-                  ],
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                selected.detail,
+                style: SkillBridgeType.body(
+                  size: 13,
+                  color: SkillBridgePalette.muted,
+                  height: 1.4,
                 ),
               ),
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.arrow_forward_ios,
-                size: 13,
-                color: Color(0xFF42694F),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              selected.action,
+              style: SkillBridgeType.label(
+                size: 12.2,
+                color: SkillBridgePalette.forest,
+                weight: FontWeight.w700,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 4),
+            const Icon(
+              Icons.arrow_forward,
+              size: 14,
+              color: SkillBridgePalette.forest,
+            ),
+          ],
         ),
       ),
     );
@@ -1081,99 +1063,110 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            const Expanded(
-              child: Text(
-                'Latest Tech Updates',
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF244B3A),
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: () => navigateToSkillBridgeSection(
-                context,
-                SkillBridgeSection.technologyIntelligence,
-              ),
-              child: const Text(
-                'See all',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF42694F),
-                ),
-              ),
-            ),
-          ],
+        SkillBridgeSectionHeader(
+          eyebrow: '02 · Technology Brief',
+          title: 'What is changing that matters',
+          actionLabel: 'All updates',
+          onAction: () => navigateToSkillBridgeSection(
+            context,
+            SkillBridgeSection.technologyIntelligence,
+          ),
         ),
         if (updates.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE5E0D4)),
-            ),
-            child: const Text(
-              'No updates loaded yet. Open Discover and tap Check for New Trends to read real official tech feeds.',
-              style: TextStyle(
-                fontSize: 12.6,
-                height: 1.4,
-                color: Color(0xFF65665D),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Text(
+              'No updates loaded yet. Open Discover and check official engineering feeds to follow real technology shifts.',
+              style: SkillBridgeType.body(
+                size: 13.5,
+                color: SkillBridgePalette.muted,
               ),
             ),
           )
         else
-          for (final item in updates)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Material(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => navigateToSkillBridgeSection(
-                    context,
-                    SkillBridgeSection.technologyIntelligence,
-                  ),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE5E0D4)),
+          for (int i = 0; i < updates.length; i++)
+            _editorialUpdateRow(updates[i]),
+      ],
+    );
+  }
+
+  Widget _editorialUpdateRow(TechnologyUpdate item) {
+    final date = item.publishedAt;
+    final dateStr = date != null
+        ? '${date.day}/${date.month}/${date.year}'
+        : 'Date unlisted';
+    final evidence = item.evidenceStatus.name == 'sourceProvided'
+        ? 'Source provided'
+        : item.evidenceStatus.name;
+
+    return InkWell(
+      onTap: () => navigateToSkillBridgeSection(
+        context,
+        SkillBridgeSection.technologyIntelligence,
+      ),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: SkillBridgePalette.border),
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${item.sourceName.toUpperCase()}  ·  $dateStr  ·  $evidence',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: SkillBridgeType.eyebrow(
+                      size: 10,
+                      color: SkillBridgePalette.sage,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13.8,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF294B39),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${item.sourceName} · ${item.evidenceStatus.name == 'sourceProvided' ? 'Source provided' : item.evidenceStatus.name}',
-                          style: const TextStyle(
-                            fontSize: 11.4,
-                            color: Color(0xFF77766C),
-                          ),
-                        ),
-                      ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: SkillBridgeType.heading(
+                      size: 19,
+                      height: 1.24,
+                      color: SkillBridgePalette.ink,
                     ),
                   ),
-                ),
+                  if (item.summary.trim().isNotEmpty) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      item.summary.trim(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: SkillBridgeType.body(
+                        size: 13.2,
+                        color: SkillBridgePalette.muted,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
-      ],
+            const SizedBox(width: 14),
+            const Padding(
+              padding: EdgeInsets.only(top: 18),
+              child: Icon(
+                Icons.arrow_forward,
+                size: 16,
+                color: SkillBridgePalette.sage,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -1182,73 +1175,92 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome>
     final skillsCount = ctx?.skills.length ?? 0;
     final pendingSteps = ctx?.incompleteRoadmapStepsCount ?? 0;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE5E0D4)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Learning & Practice Progress',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF244B3A),
-                  ),
-                ),
-              ),
-              TextButton(
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
-                onPressed: () => navigateToSkillBridgeSection(
-                  context,
-                  SkillBridgeSection.growth,
-                ),
-                child: const Text(
-                  'Grow',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF42694F),
-                  ),
-                ),
-              ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SkillBridgeSectionHeader(
+          eyebrow: '03 · Progress Ledger',
+          title: 'How you are progressing',
+          actionLabel: 'Growth log',
+          onAction: () => navigateToSkillBridgeSection(
+            context,
+            SkillBridgeSection.growth,
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _statChip(
-                Icons.flag_outlined,
-                '$goalsCount goal${goalsCount == 1 ? '' : 's'}',
-              ),
-              _statChip(
-                Icons.psychology_outlined,
-                '$skillsCount skill${skillsCount == 1 ? '' : 's'}',
-              ),
-              _statChip(
-                Icons.school_outlined,
-                '$pendingSteps pending step${pendingSteps == 1 ? '' : 's'}',
-              ),
-              _statChip(
-                Icons.check_circle_outline,
-                '$_completedPracticeCount practice logged',
-              ),
-            ],
+        ),
+        const SizedBox(height: 16),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cells = <(String, String, String)>[
+              ('$goalsCount', 'Goals', 'Active & saved'),
+              ('$skillsCount', 'Skills', 'Tracked honestly'),
+              ('$pendingSteps', 'Steps pending', 'In roadmaps'),
+              ('$_completedPracticeCount', 'Practice', 'Exercises logged'),
+            ];
+            if (constraints.maxWidth >= 560) {
+              return Row(
+                children: [
+                  for (int i = 0; i < cells.length; i++) ...[
+                    Expanded(child: _ledgerMetric(cells[i])),
+                    if (i < cells.length - 1)
+                      Container(
+                        width: 1,
+                        height: 44,
+                        color: SkillBridgePalette.rule,
+                        margin: const EdgeInsets.symmetric(horizontal: 14),
+                      ),
+                  ],
+                ],
+              );
+            }
+            return Wrap(
+              spacing: 24,
+              runSpacing: 16,
+              children: [
+                for (final cell in cells)
+                  SizedBox(
+                    width: (constraints.maxWidth - 24) / 2,
+                    child: _ledgerMetric(cell),
+                  ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 14),
+        const Divider(color: SkillBridgePalette.border),
+      ],
+    );
+  }
+
+  Widget _ledgerMetric((String, String, String) cell) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          cell.$1,
+          style: SkillBridgeType.display(
+            size: 32,
+            height: 1.0,
+            color: SkillBridgePalette.forest,
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          cell.$2,
+          style: SkillBridgeType.label(
+            size: 12.5,
+            color: SkillBridgePalette.ink,
+            weight: FontWeight.w700,
+          ),
+        ),
+        Text(
+          cell.$3,
+          style: SkillBridgeType.body(
+            size: 11.4,
+            color: SkillBridgePalette.muted,
+            height: 1.3,
+          ),
+        ),
+      ],
     );
   }
 
@@ -1256,90 +1268,51 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome>
     final subtitle = widget.isGuest
         ? 'See how SkillBridge answers what to learn, practice, and build next once you sign in.'
         : _totalRecommendationsCount > 1
-        ? 'You have ${_totalRecommendationsCount - 1} more suggestion(s) plus a 6-question beginner guide.'
-        : 'Open your 6-question beginner guide for missing skills, relevant trends, and project ideas.';
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () =>
-            navigateToSkillBridgeSection(context, SkillBridgeSection.guidance),
-        child: Container(
-          padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE5E0D4)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF0E8),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.assistant_direction_outlined,
-                  color: Color(0xFF42694F),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Personalized Guidance',
-                      style: TextStyle(
-                        color: Color(0xFF294B39),
-                        fontSize: 13.8,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        color: Color(0xFF77766C),
-                        fontSize: 11.8,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right, color: Color(0xFF77766C)),
-            ],
+        ? '${_totalRecommendationsCount - 1} more suggestion(s) and your 6-question beginner guide.'
+        : 'Open your 6-question beginner guide for missing skills, trends, and project ideas.';
+    return InkWell(
+      onTap: () =>
+          navigateToSkillBridgeSection(context, SkillBridgeSection.guidance),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: const BoxDecoration(
+          border: Border(
+            top: BorderSide(color: SkillBridgePalette.rule),
+            bottom: BorderSide(color: SkillBridgePalette.rule),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _statChip(IconData icon, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFAF9F5),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0xFFE5E0D4)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13.5, color: const Color(0xFF42694F)),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11.6,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF294B39),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'BEGINNER GUIDE & MORE SUGGESTIONS',
+                    style: SkillBridgeType.eyebrow(
+                      size: 10,
+                      color: SkillBridgePalette.sage,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: SkillBridgeType.body(
+                      size: 13.5,
+                      color: SkillBridgePalette.ink,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            const Icon(
+              Icons.arrow_forward,
+              size: 17,
+              color: SkillBridgePalette.forest,
+            ),
+          ],
+        ),
       ),
     );
   }

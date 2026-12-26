@@ -180,83 +180,116 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 : RefreshIndicator(
                     color: SkillBridgePalette.forest,
                     onRefresh: _load,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
-                      itemCount: _workspaces.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final ws = _workspaces[index];
-                        return Material(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(18),
-                            onTap: ws.id == null
-                                ? null
-                                : () => _openDetail(ws.id!),
-                            child: Container(
-                              padding: const EdgeInsets.all(16),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: SkillBridgePalette.border,
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          ws.title,
-                                          style: const TextStyle(
-                                            fontSize: 15.5,
-                                            fontWeight: FontWeight.w800,
-                                            color: SkillBridgePalette.ink,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+                      children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 840),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final ws in _workspaces)
+                                  InkWell(
+                                    onTap: ws.id == null
+                                        ? null
+                                        : () => _openDetail(ws.id!),
+                                    child: Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 16,
+                                      ),
+                                      decoration: const BoxDecoration(
+                                        border: Border(
+                                          bottom: BorderSide(
+                                            color: SkillBridgePalette.border,
                                           ),
                                         ),
                                       ),
-                                      SkillBridgePill(
-                                        label: ws.projectStage.name,
-                                        background: SkillBridgePalette.softSage,
-                                        foreground: SkillBridgePalette.forest,
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Wrap(
+                                                  spacing: 8,
+                                                  runSpacing: 4,
+                                                  crossAxisAlignment:
+                                                      WrapCrossAlignment.center,
+                                                  children: [
+                                                    Text(
+                                                      'PROJECT WORKSPACE',
+                                                      style:
+                                                          SkillBridgeType.eyebrow(
+                                                            size: 9.8,
+                                                            color:
+                                                                SkillBridgePalette
+                                                                    .sage,
+                                                          ),
+                                                    ),
+                                                    SkillBridgePill(
+                                                      label:
+                                                          ws.projectStage.name,
+                                                      background:
+                                                          SkillBridgePalette
+                                                              .softSage,
+                                                      foreground:
+                                                          SkillBridgePalette
+                                                              .forest,
+                                                    ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 5),
+                                                Text(
+                                                  ws.title,
+                                                  style:
+                                                      SkillBridgeType.heading(
+                                                        size: 20,
+                                                        color:
+                                                            SkillBridgePalette
+                                                                .forest,
+                                                      ),
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  ws.problemStatement,
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: SkillBridgeType.body(
+                                                    size: 13.4,
+                                                    color: SkillBridgePalette
+                                                        .muted,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          IconButton(
+                                            tooltip: 'Edit workspace',
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                            onPressed: () =>
+                                                _openForm(existing: ws),
+                                            icon: const Icon(
+                                              Icons.edit_outlined,
+                                              size: 18,
+                                              color: SkillBridgePalette.sage,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      IconButton(
-                                        tooltip: 'Edit workspace',
-                                        visualDensity: VisualDensity.compact,
-                                        padding: EdgeInsets.zero,
-                                        constraints: const BoxConstraints(
-                                          minWidth: 32,
-                                          minHeight: 32,
-                                        ),
-                                        onPressed: () =>
-                                            _openForm(existing: ws),
-                                        icon: const Icon(
-                                          Icons.edit_outlined,
-                                          size: 18,
-                                          color: SkillBridgePalette.forest,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    ws.problemStatement,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      height: 1.4,
-                                      color: SkillBridgePalette.muted,
                                     ),
                                   ),
-                                ],
-                              ),
+                              ],
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
                   ),
           ),

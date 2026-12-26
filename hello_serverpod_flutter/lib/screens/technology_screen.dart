@@ -571,17 +571,25 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
                 : RefreshIndicator(
                     color: SkillBridgePalette.forest,
                     onRefresh: _loadUpdates,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
-                      itemCount: _updates.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final item = _updates[index];
-                        return _TechnologyUpdateCard(
-                          update: item,
-                          onTap: () => _openDetails(item),
-                        );
-                      },
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+                      children: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 860),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final item in _updates)
+                                  _TechnologyUpdateCard(
+                                    update: item,
+                                    onTap: () => _openDetails(item),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
           ),
@@ -704,81 +712,62 @@ class _TechnologyUpdateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final evidence = _evidenceStyle(update.evidenceStatus);
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: SkillBridgePalette.border),
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: const BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: SkillBridgePalette.border),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      update.title,
-                      style: const TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w800,
-                        color: SkillBridgePalette.ink,
-                      ),
-                    ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  '${_domainLabel(update.technologyDomain).toUpperCase()}  ·  ${update.sourceName.toUpperCase()}  ·  ${update.publishedAt != null ? _formatDate(update.publishedAt!) : 'FOUND ${_formatDate(update.discoveredAt)}'}',
+                  style: SkillBridgeType.eyebrow(
+                    size: 9.8,
+                    color: SkillBridgePalette.sage,
                   ),
-                  const SizedBox(width: 8),
-                  SkillBridgePill(
-                    label: evidence.$1,
-                    background: evidence.$2,
-                    foreground: evidence.$3,
-                    icon: evidence.$4,
-                  ),
-                ],
+                ),
+                SkillBridgePill(
+                  label: evidence.$1,
+                  background: evidence.$2,
+                  foreground: evidence.$3,
+                  icon: evidence.$4,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              update.title,
+              style: SkillBridgeType.heading(
+                size: 20,
+                height: 1.24,
+                color: SkillBridgePalette.ink,
               ),
-              const SizedBox(height: 6),
+            ),
+            if (update.summary.trim().isNotEmpty) ...[
+              const SizedBox(height: 5),
               Text(
-                update.summary,
+                update.summary.trim(),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.4,
+                style: SkillBridgeType.body(
+                  size: 13.4,
+                  height: 1.46,
                   color: SkillBridgePalette.muted,
                 ),
               ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  SkillBridgePill(
-                    label: _domainLabel(update.technologyDomain),
-                    background: SkillBridgePalette.warmPaper,
-                    foreground: SkillBridgePalette.olive,
-                  ),
-                  SkillBridgePill(
-                    label: update.sourceName,
-                    background: SkillBridgePalette.warmPaper,
-                    foreground: SkillBridgePalette.sand,
-                    icon: Icons.link,
-                  ),
-                  SkillBridgePill(
-                    label: update.publishedAt != null
-                        ? 'Published ${_formatDate(update.publishedAt!)}'
-                        : 'Found ${_formatDate(update.discoveredAt)}',
-                    background: SkillBridgePalette.warmPaper,
-                    foreground: SkillBridgePalette.muted,
-                  ),
-                ],
-              ),
             ],
-          ),
+          ],
         ),
       ),
     );
