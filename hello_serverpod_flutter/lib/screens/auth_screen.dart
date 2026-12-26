@@ -902,49 +902,123 @@ class _AuthScreenState extends State<AuthScreen> {
                       ],
                     ),
                   ),
-                  if (_mode != _AuthMode.landing) ...[
+                  if (_mode == _AuthMode.login) ...[
                     const SizedBox(height: 16),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      alignment: WrapAlignment.spaceBetween,
-                      children: [
-                        if (_mode == _AuthMode.login) ...[
+                    Center(
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Text(
+                            'New here? ',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              color: _muted,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
                           TextButton(
                             onPressed: _loading
                                 ? null
                                 : () => _switchMode(_AuthMode.register),
+                            style: TextButton.styleFrom(
+                              foregroundColor: _forest,
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 2,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
                             child: const Text(
-                              'Create account',
+                              'Sign up',
                               style: TextStyle(
-                                color: _sage,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 13.5,
+                                color: _forest,
+                                fontWeight: FontWeight.w800,
+                                decoration: TextDecoration.underline,
+                                decorationColor: _forest,
                               ),
                             ),
                           ),
-                          TextButton(
-                            onPressed: _loading
-                                ? null
-                                : () => _switchMode(_AuthMode.resetPassword),
-                            child: const Text(
-                              'Forgot password?',
-                              style: TextStyle(color: _sand),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Center(
+                      child: TextButton(
+                        onPressed: _loading
+                            ? null
+                            : () => _switchMode(_AuthMode.resetPassword),
+                        style: TextButton.styleFrom(
+                          foregroundColor: _sand,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        child: const Text(
+                          'Forgot password?',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                  ] else if (_mode == _AuthMode.register) ...[
+                    const SizedBox(height: 16),
+                    Center(
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Text(
+                            'Already have an account? ',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              color: _muted,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
-                        ] else
                           TextButton(
                             onPressed: _loading
                                 ? null
                                 : () => _switchMode(_AuthMode.login),
+                            style: TextButton.styleFrom(
+                              foregroundColor: _forest,
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 2,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
                             child: const Text(
-                              'Back to sign in',
+                              'Log in',
                               style: TextStyle(
-                                color: _sage,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 13.5,
+                                color: _forest,
+                                fontWeight: FontWeight.w800,
+                                decoration: TextDecoration.underline,
+                                decorationColor: _forest,
                               ),
                             ),
                           ),
-                      ],
+                        ],
+                      ),
+                    ),
+                  ] else if (_mode == _AuthMode.resetPassword) ...[
+                    const SizedBox(height: 16),
+                    Center(
+                      child: TextButton(
+                        onPressed: _loading
+                            ? null
+                            : () => _switchMode(_AuthMode.login),
+                        child: const Text(
+                          'Back to sign in',
+                          style: TextStyle(
+                            color: _sage,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ],
