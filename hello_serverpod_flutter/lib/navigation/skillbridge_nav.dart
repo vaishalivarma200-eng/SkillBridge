@@ -5,8 +5,10 @@ import '../core/notification_stream_manager.dart';
 import '../screens/goals_screen.dart';
 import '../screens/growth_screen.dart';
 import '../screens/guidance_screen.dart';
+import '../screens/learn_screen.dart';
 import '../screens/notifications_screen.dart';
 import '../screens/opportunities_screen.dart';
+import '../screens/practice_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/projects_screen.dart';
 import '../screens/roadmaps_screen.dart';
@@ -19,6 +21,8 @@ import '../widgets/skillbridge_ui.dart';
 /// All primary SkillBridge sections accessible from navigation.
 enum SkillBridgeSection {
   dashboard,
+  learn,
+  practice,
   goals,
   skills,
   guidance,
@@ -45,7 +49,9 @@ void navigateToSkillBridgeSection(
   final isGuest = authState.isGuest;
   if (isGuest &&
       section != SkillBridgeSection.technologyIntelligence &&
-      section != SkillBridgeSection.opportunities) {
+      section != SkillBridgeSection.opportunities &&
+      section != SkillBridgeSection.learn &&
+      section != SkillBridgeSection.practice) {
     final featureName = switch (section) {
       SkillBridgeSection.goals => 'Your Goals',
       SkillBridgeSection.skills => 'Your Skills',
@@ -63,6 +69,8 @@ void navigateToSkillBridgeSection(
 
   final Widget destination = switch (section) {
     SkillBridgeSection.dashboard => const SizedBox.shrink(),
+    SkillBridgeSection.learn => LearnScreen(isGuest: isGuest),
+    SkillBridgeSection.practice => PracticeScreen(isGuest: isGuest),
     SkillBridgeSection.goals => const GoalsScreen(),
     SkillBridgeSection.skills => const SkillsScreen(),
     SkillBridgeSection.guidance => const GuidanceScreen(),
@@ -95,10 +103,11 @@ class MyLearningSectionSwitch extends StatelessWidget {
   void _switchTo(BuildContext context, SkillBridgeSection target) {
     if (target == currentSection) return;
     final Widget destination = switch (target) {
+      SkillBridgeSection.learn => LearnScreen(isGuest: authState.isGuest),
       SkillBridgeSection.goals => const GoalsScreen(),
       SkillBridgeSection.skills => const SkillsScreen(),
       SkillBridgeSection.learningRoadmaps => const RoadmapsScreen(),
-      _ => const GoalsScreen(),
+      _ => LearnScreen(isGuest: authState.isGuest),
     };
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
@@ -112,6 +121,7 @@ class MyLearningSectionSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const tabs = <(SkillBridgeSection, String)>[
+      (SkillBridgeSection.learn, 'Learn'),
       (SkillBridgeSection.goals, 'Goals'),
       (SkillBridgeSection.skills, 'Skills'),
       (SkillBridgeSection.learningRoadmaps, 'Plan'),
@@ -175,6 +185,7 @@ class SkillBridgeDrawer extends StatelessWidget {
   });
 
   bool _isMyLearningSelected() =>
+      currentSection == SkillBridgeSection.learn ||
       currentSection == SkillBridgeSection.goals ||
       currentSection == SkillBridgeSection.skills ||
       currentSection == SkillBridgeSection.learningRoadmaps;
@@ -185,37 +196,44 @@ class SkillBridgeDrawer extends StatelessWidget {
     const primaryItems = <(SkillBridgeSection, IconData, String, String, bool)>[
       (
         SkillBridgeSection.dashboard,
-        Icons.route_outlined,
+        Icons.home_outlined,
         'Dashboard',
-        'What should I do next?',
+        'Overview & next step',
         false,
       ),
       (
         SkillBridgeSection.technologyIntelligence,
-        Icons.auto_awesome_outlined,
-        'Technology Updates',
-        'What is happening in tech?',
+        Icons.explore_outlined,
+        'Discover · Tech Updates',
+        'What is changing in tech',
         false,
       ),
       (
-        SkillBridgeSection.goals,
+        SkillBridgeSection.learn,
         Icons.school_outlined,
-        'My Learning',
-        'Goals, skills & learning plan',
+        'Learn',
+        'Guided paths, goals & roadmap',
         true,
       ),
       (
-        SkillBridgeSection.projects,
-        Icons.lightbulb_outline,
-        'Projects',
-        'Build & improve projects',
+        SkillBridgeSection.practice,
+        Icons.psychology_outlined,
+        'Practice',
+        'Hands-on beginner exercises',
         false,
       ),
       (
-        SkillBridgeSection.opportunities,
-        Icons.public,
-        'Opportunities',
-        'Hackathons, jobs & events',
+        SkillBridgeSection.projects,
+        Icons.rocket_launch_outlined,
+        'Build · Projects',
+        'Turn ideas into real work',
+        false,
+      ),
+      (
+        SkillBridgeSection.growth,
+        Icons.fact_check_outlined,
+        'Grow · Progress',
+        'Milestones & saved evidence',
         false,
       ),
     ];
@@ -224,14 +242,14 @@ class SkillBridgeDrawer extends StatelessWidget {
       (
         SkillBridgeSection.guidance,
         Icons.assistant_direction_outlined,
-        'Suggestions For You',
-        'Personalized next actions',
+        'Guidance',
+        'Next-step answers & AI ideas',
       ),
       (
-        SkillBridgeSection.growth,
-        Icons.fact_check_outlined,
-        'Work & Progress',
-        'Milestones & proof of work',
+        SkillBridgeSection.opportunities,
+        Icons.public,
+        'Opportunities',
+        'Hackathons, internships & events',
       ),
       (
         SkillBridgeSection.notifications,
@@ -242,8 +260,8 @@ class SkillBridgeDrawer extends StatelessWidget {
       (
         SkillBridgeSection.profile,
         Icons.person_outline,
-        'Profile & Preferences',
-        'Interests, cadence & sign out',
+        'Profile & Tech Interests',
+        'Domains, skills & preferences',
       ),
     ];
 

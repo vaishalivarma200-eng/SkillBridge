@@ -4,7 +4,9 @@ import 'package:hello_serverpod_client/hello_serverpod_client.dart';
 import '../client.dart';
 import '../core/api_error.dart';
 import '../core/safe_url.dart';
+import '../core/skill_progress_sync.dart';
 import '../repositories/roadmap_repository.dart';
+import '../repositories/skills_repository.dart';
 import '../widgets/skillbridge_ui.dart';
 
 /// Detailed roadmap screen with ordered step management, drag/button
@@ -21,6 +23,7 @@ class RoadmapDetailScreen extends StatefulWidget {
 
 class _RoadmapDetailScreenState extends State<RoadmapDetailScreen> {
   late final RoadmapRepository _repository;
+  late final SkillsRepository _skillsRepository;
 
   RoadmapDetail? _detail;
   List<LearningResource> _resources = const [];
@@ -33,6 +36,7 @@ class _RoadmapDetailScreenState extends State<RoadmapDetailScreen> {
   void initState() {
     super.initState();
     _repository = RoadmapRepository(client: client);
+    _skillsRepository = SkillsRepository(client: client);
     _load();
   }
 
@@ -186,8 +190,91 @@ class _RoadmapDetailScreenState extends State<RoadmapDetailScreen> {
         completionEvidence: result.evidence,
         note: result.note.isEmpty ? null : result.note,
       );
+
+      final relatedSkill = step.relatedSkillName?.trim() ?? '';
+      String skillNote = '';
+      if (relatedSkill.isNotEmpty) {
+        try {
+          final syncResult = await SkillProgressSync.upsertSelfReportedSkill(
+            skillName: relatedSkill,
+            fallbackCategory: 'Software Development',
+            progressNote:
+                'Completed roadmap step "${step.title}" (self-reported evidence: ${result.evidence}).',
+            evidenceType: SkillEvidenceType.completedExercise,
+            listSkills: _skillsRepository.getSkills,
+            createSkill:
+                ({
+                  required String skillName,
+                  required String technologyCategory,
+                  required String proficiencyDescription,
+                  required SkillVerificationStatus verificationStatus,
+                  required SkillEvidenceType evidenceType,
+                  String? evidenceReference,
+                  String? evidenceDescription,
+                }) => _skillsRepository.addSkill(
+                  skillName: skillName,
+                  technologyCategory: technologyCategory,
+                  proficiencyDescription: proficiencyDescription,
+                  verificationStatus: verificationStatus,
+                  evidenceType: evidenceType,
+                  evidenceReference: evidenceReference,
+                  evidenceDescription: evidenceDescription,
+                ),
+            updateSkill:
+                ({
+                  required int id,
+                  String? proficiencyDescription,
+                  SkillVerificationStatus? verificationStatus,
+                  SkillEvidenceType? evidenceType,
+                  String? evidenceReference,
+                  String? evidenceDescription,
+                }) => _skillsRepository.updateSkill(
+                  id: id,
+                  proficiencyDescription: proficiencyDescription,
+                  verificationStatus: verificationStatus,
+                  evidenceType: evidenceType,
+                  evidenceReference: evidenceReference,
+                  evidenceDescription: evidenceDescription,
+                ),
+          );
+          if (syncResult.created) {
+            skillNote = ' Added "$relatedSkill" to Skills (self-reported).';
+          } else if (syncResult.updated) {
+            skillNote = ' Updated "$relatedSkill" in Skills (self-reported).';
+          }
+        } catch (_) {
+          // Never fail step completion if optional skill sync hits a transient error.
+        }
+      }
+
+      // If all steps are now completed/skipped (with at least 1 completed),
+      // mark the roadmap completed automatically.
+      final updatedDetail = await _repository.getRoadmapById(widget.roadmapId);
+      final steps = updatedDetail.steps;
+      final allDone =
+          steps.isNotEmpty &&
+          steps.any((s) => s.status == RoadmapStepStatus.completed) &&
+          steps.every(
+            (s) =>
+                s.status == RoadmapStepStatus.completed ||
+                s.status == RoadmapStepStatus.skipped,
+          );
+      var pathFinishedNote = '';
+      if (allDone && updatedDetail.roadmap.status != RoadmapStatus.completed) {
+        try {
+          await _repository.updateRoadmapStatus(
+            widget.roadmapId,
+            RoadmapStatus.completed,
+          );
+          pathFinishedNote = ' Learning path marked completed!';
+        } catch (_) {}
+      }
+
       if (!mounted) return;
-      setState(() => _statusMessage = 'Step marked completed.');
+      setState(
+        () => _statusMessage =
+            'Step marked completed.$skillNote$pathFinishedNote',
+      );
       await _load();
     } on ApiError catch (e) {
       if (mounted) setState(() => _error = e);

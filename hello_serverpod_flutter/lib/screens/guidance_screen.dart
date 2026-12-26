@@ -3,9 +3,15 @@ import 'package:hello_serverpod_client/hello_serverpod_client.dart';
 
 import '../client.dart';
 import '../core/api_error.dart';
+import '../core/learning_catalog.dart';
+import '../navigation/skillbridge_nav.dart';
 import '../repositories/ai_repository.dart';
 import '../repositories/goals_repository.dart';
+import '../repositories/growth_repository.dart';
 import '../repositories/guidance_repository.dart';
+import '../repositories/profile_repository.dart';
+import '../repositories/roadmap_repository.dart';
+import '../repositories/skills_repository.dart';
 import '../repositories/technology_repository.dart';
 import '../widgets/skillbridge_ui.dart';
 import 'goals_screen.dart';
@@ -28,8 +34,13 @@ class _GuidanceScreenState extends State<GuidanceScreen> {
   late final AiRepository _aiRepository;
   late final GoalsRepository _goalsRepository;
   late final TechnologyRepository _techRepository;
+  late final ProfileRepository _profileRepository;
+  late final SkillsRepository _skillsRepository;
+  late final RoadmapRepository _roadmapRepository;
+  late final GrowthRepository _growthRepository;
 
   List<GuidanceRecommendation> _recommendations = const [];
+  SixQuestionGuidance? _sixAnswers;
   AiStatus? _aiStatus;
   RecommendationStatus? _statusFilter;
   bool _loading = true;
@@ -45,8 +56,41 @@ class _GuidanceScreenState extends State<GuidanceScreen> {
     _aiRepository = AiRepository(client: client);
     _goalsRepository = GoalsRepository(client: client);
     _techRepository = TechnologyRepository(client: client);
+    _profileRepository = ProfileRepository(client: client);
+    _skillsRepository = SkillsRepository(client: client);
+    _roadmapRepository = RoadmapRepository(client: client);
+    _growthRepository = GrowthRepository(client: client);
     _load();
     _loadAiStatus();
+    _loadSixQuestionGuide();
+  }
+
+  Future<void> _loadSixQuestionGuide() async {
+    try {
+      final results = await Future.wait([
+        _profileRepository.getProfileOrNull(),
+        _skillsRepository.getSkills(),
+        _goalsRepository.getAllGoals(),
+        _roadmapRepository.getRoadmaps(),
+        _techRepository.getUpdates(),
+        _growthRepository.getEvidenceList(
+          evidenceType: SkillEvidenceType.completedExercise,
+        ),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _sixAnswers = SkillBridgeCatalog.buildSixQuestionGuidance(
+          profile: results[0] as LearnerProfile?,
+          skills: results[1] as List<UserSkill>,
+          goals: results[2] as List<LearningGoal>,
+          roadmaps: results[3] as List<LearningRoadmap>,
+          updates: results[4] as List<TechnologyUpdate>,
+          completedExercises: results[5] as List<GrowthEvidence>,
+        );
+      });
+    } catch (_) {
+      // Keep recommendations working even if optional context fails.
+    }
   }
 
   Future<void> _loadAiStatus() async {
@@ -323,6 +367,11 @@ class _GuidanceScreenState extends State<GuidanceScreen> {
               ),
             ),
           _buildFilterChips(),
+          if (_sixAnswers != null && _statusFilter == null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+              child: _SixQuestionGuideCard(answers: _sixAnswers!),
+            ),
           Expanded(
             child: _loading
                 ? const Center(
@@ -398,6 +447,130 @@ class _GuidanceScreenState extends State<GuidanceScreen> {
             },
           );
         },
+      ),
+    );
+  }
+}
+
+class _SixQuestionGuideCard extends StatefulWidget {
+  final SixQuestionGuidance answers;
+
+  const _SixQuestionGuideCard({required this.answers});
+
+  @override
+  State<_SixQuestionGuideCard> createState() => _SixQuestionGuideCardState();
+}
+
+class _SixQuestionGuideCardState extends State<_SixQuestionGuideCard> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.answers;
+    final rows = <(String, String, SkillBridgeSection)>[
+      (
+        'What should I learn next?',
+        a.whatToLearnNext,
+        SkillBridgeSection.learn,
+      ),
+      ('Why should I learn it?', a.whyLearnIt, SkillBridgeSection.learn),
+      ('Which skill am I missing?', a.missingSkill, SkillBridgeSection.skills),
+      (
+        'Which trend matters to me?',
+        a.relevantTrend,
+        SkillBridgeSection.technologyIntelligence,
+      ),
+      (
+        'What should I practice now?',
+        a.whatToPracticeNow,
+        SkillBridgeSection.practice,
+      ),
+      (
+        'What can I build after this?',
+        a.whatToBuildNext,
+        SkillBridgeSection.projects,
+      ),
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: SkillBridgePalette.softSage,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD5DFCF)),
+      ),
+      child: Column(
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => setState(() => _expanded = !_expanded),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.assistant_direction_outlined,
+                    size: 18,
+                    color: SkillBridgePalette.forest,
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'Beginner Next-Step Guide (6 answers from your data)',
+                      style: TextStyle(
+                        fontSize: 12.6,
+                        fontWeight: FontWeight.w800,
+                        color: SkillBridgePalette.forest,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    color: SkillBridgePalette.forest,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_expanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final row in rows)
+                    InkWell(
+                      onTap: () =>
+                          navigateToSkillBridgeSection(context, row.$3),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              row.$1,
+                              style: const TextStyle(
+                                fontSize: 11.4,
+                                fontWeight: FontWeight.w800,
+                                color: SkillBridgePalette.sage,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              row.$2,
+                              style: const TextStyle(
+                                fontSize: 12.2,
+                                height: 1.38,
+                                color: SkillBridgePalette.ink,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

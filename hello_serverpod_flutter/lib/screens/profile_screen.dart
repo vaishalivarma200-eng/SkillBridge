@@ -3,9 +3,12 @@ import 'package:hello_serverpod_client/hello_serverpod_client.dart';
 
 import '../client.dart';
 import '../core/api_error.dart';
+import '../core/learning_catalog.dart';
+import '../core/skill_progress_sync.dart';
 import '../repositories/goals_repository.dart';
 import '../repositories/profile_repository.dart';
 import '../repositories/skills_repository.dart';
+import '../widgets/technology_discovery_picker.dart';
 
 /// Onboarding and editable profile/preferences screen backed by
 /// `client.profile`, `client.skill`, `client.learningGoal`, and `authState`.
@@ -52,39 +55,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static const _muted = Color(0xFF77766C);
   static const _ink = Color(0xFF1F2A22);
 
-  static const _presetDomains = <String>[
-    'AI',
-    'Software Development',
-    'Cloud Computing',
-    'Cybersecurity',
-    'Data Science',
-    'Robotics',
-    'Emerging Tech',
-    'Web & Mobile Apps',
-  ];
-
-  static const _starterSkills = <_StarterSkillOption>[
-    _StarterSkillOption('Python', 'Software Development'),
-    _StarterSkillOption('Flutter & Dart', 'Web & Mobile Apps'),
-    _StarterSkillOption('SQL & Databases', 'Data Science'),
-    _StarterSkillOption('APIs & Backend', 'Software Development'),
-    _StarterSkillOption('Git & GitHub', 'Software Development'),
-    _StarterSkillOption('Cloud Fundamentals', 'Cloud Computing'),
-    _StarterSkillOption('Machine Learning Basics', 'AI'),
-    _StarterSkillOption('Security Fundamentals', 'Cybersecurity'),
-  ];
-
   late final ProfileRepository _profileRepository;
   late final SkillsRepository _skillsRepository;
   late final GoalsRepository _goalsRepository;
 
   final _nameController = TextEditingController();
-  final _customInterestController = TextEditingController();
   final _customSkillController = TextEditingController();
   final _customGoalController = TextEditingController();
 
   final Set<String> _selectedDomains = <String>{};
   final Set<String> _customTopics = <String>{};
+  final Map<String, String> _selectedTechFamiliarity = <String, String>{};
+  final Set<String> _existingSkillNamesLower = <String>{};
   final Set<String> _selectedStarterSkills = <String>{};
   final List<_StarterSkillOption> _customStarterSkills =
       <_StarterSkillOption>[];
@@ -119,7 +101,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void dispose() {
     _nameController.dispose();
-    _customInterestController.dispose();
     _customSkillController.dispose();
     _customGoalController.dispose();
     super.dispose();
@@ -146,6 +127,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ..clear()
           ..addAll(profile.areasOfInterest);
         _experienceLevel = profile.experienceLevel;
+
+        final existingSkills = await _skillsRepository.getSkills();
+        _existingSkillNamesLower
+          ..clear()
+          ..addAll(existingSkills.map((s) => s.skillName.trim().toLowerCase()));
+        for (final skill in existingSkills) {
+          final lowerDesc = skill.proficiencyDescription.toLowerCase();
+          final level = lowerDesc.contains('advanced')
+              ? 'Advanced'
+              : lowerDesc.contains('intermediate')
+              ? 'Intermediate'
+              : 'Beginner';
+          _selectedTechFamiliarity[skill.skillName] = level;
+        }
+        for (final topic in profile.areasOfInterest) {
+          final trimmed = topic.trim();
+          if (trimmed.isNotEmpty &&
+              !_selectedDomains.any(
+                (d) => d.toLowerCase() == trimmed.toLowerCase(),
+              )) {
+            _selectedTechFamiliarity.putIfAbsent(trimmed, () => 'Beginner');
+          }
+        }
 
         final prefs = await _profileRepository.getPreferences();
         for (final item in prefs.technologyInterests) {
@@ -215,15 +219,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ];
   }
 
-  void _addCustomDomain() {
-    final raw = _customInterestController.text.trim();
-    if (raw.isEmpty) return;
-    setState(() {
-      _selectedDomains.add(raw);
-      _customTopics.add(raw);
-      _customInterestController.clear();
-    });
-  }
+  static const _starterSkills = <_StarterSkillOption>[
+    _StarterSkillOption('Python', 'Programming'),
+    _StarterSkillOption('Flutter', 'Frontend'),
+    _StarterSkillOption('Dart', 'Programming'),
+    _StarterSkillOption('SQL', 'Data'),
+    _StarterSkillOption('PostgreSQL', 'Database'),
+    _StarterSkillOption('Docker', 'Cloud / DevOps'),
+    _StarterSkillOption('Generative AI', 'AI / ML'),
+    _StarterSkillOption('Application Security', 'Security'),
+  ];
 
   void _addCustomSkill() {
     final raw = _customSkillController.text.trim();
@@ -288,6 +293,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final domains = _selectedDomains.toList();
     final interests = <String>{
       ..._customTopics,
+      ..._selectedTechFamiliarity.keys,
       ...domains,
     }.toList();
 
@@ -310,21 +316,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
         );
 
         final allSkillOptions = [..._starterSkills, ..._customStarterSkills];
+        final mergedSkillsToSave = <String, String>{};
+        for (final entry in _selectedTechFamiliarity.entries) {
+          mergedSkillsToSave[entry.key] = entry.value;
+        }
         for (final skillName in _selectedStarterSkills) {
+          mergedSkillsToSave.putIfAbsent(
+            skillName,
+            () => _experienceLabel(_experienceLevel),
+          );
+        }
+        final existingSkills = await _skillsRepository.getSkills();
+        for (final entry in mergedSkillsToSave.entries) {
+          final skillName = entry.key;
+          final familiarity = entry.value;
+          final existing = SkillProgressSync.findExistingSkill(
+            existingSkills,
+            skillName,
+          );
+          if (existing != null) continue;
           final option = allSkillOptions.firstWhere(
             (s) => s.name == skillName,
             orElse: () => _StarterSkillOption(
               skillName,
-              domains.isNotEmpty ? domains.first : 'Software Development',
+              SkillBridgeCatalog.categoryForTechnology(skillName),
             ),
           );
-          await _skillsRepository.addSkill(
+          final created = await _skillsRepository.addSkill(
             skillName: option.name,
-            technologyCategory: option.category,
+            technologyCategory: option.category == 'Custom'
+                ? (domains.isNotEmpty ? domains.first : 'Other')
+                : option.category,
             proficiencyDescription:
-                'Starter skill selected during onboarding (${_experienceLabel(_experienceLevel)} level).',
+                '$familiarity familiarity selected during onboarding (self-reported).',
             verificationStatus: SkillVerificationStatus.selfReported,
           );
+          existingSkills.add(created);
         }
 
         if (!skipOptionalGoal) {
@@ -375,6 +402,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
         guidanceStyle: _guidanceStyle,
         proactiveSuggestionsEnabled: _proactiveSuggestionsEnabled,
       );
+
+      for (final entry in _selectedTechFamiliarity.entries) {
+        if (!_existingSkillNamesLower.contains(
+          entry.key.trim().toLowerCase(),
+        )) {
+          final category = SkillBridgeCatalog.categoryForTechnology(entry.key);
+          await _skillsRepository.addSkill(
+            skillName: entry.key,
+            technologyCategory: category == 'Custom'
+                ? (domains.isNotEmpty ? domains.first : 'Other')
+                : category,
+            proficiencyDescription:
+                '${entry.value} familiarity selected in Profile.',
+            verificationStatus: SkillVerificationStatus.selfReported,
+          );
+          _existingSkillNamesLower.add(entry.key.trim().toLowerCase());
+        }
+      }
 
       if (!mounted) return;
       setState(() {
@@ -636,7 +681,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildStepOneCard() {
-    final allDomainOptions = <String>{..._presetDomains, ..._selectedDomains};
     return _card(
       children: [
         TextField(
@@ -669,74 +713,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
               .toList(),
         ),
         const SizedBox(height: 18),
-        const Text(
-          'Topics & technology areas you follow',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: _forest,
-            fontSize: 13,
-          ),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'Tap the areas you want SkillBridge to highlight in updates and ideas.',
-          style: TextStyle(fontSize: 12, color: _muted),
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: allDomainOptions
-              .map(
-                (domain) => FilterChip(
-                  label: Text(domain),
-                  selected: _selectedDomains.contains(domain),
-                  selectedColor: _softSage,
-                  checkmarkColor: _forest,
-                  onSelected: (selected) {
-                    setState(() {
-                      if (selected) {
-                        _selectedDomains.add(domain);
-                      } else {
-                        _selectedDomains.remove(domain);
-                      }
-                    });
-                  },
-                ),
-              )
-              .toList(),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _customInterestController,
-                onSubmitted: (_) => _addCustomDomain(),
-                decoration: _decoration('Add another topic (optional)'),
-              ),
-            ),
-            const SizedBox(width: 8),
-            ElevatedButton(
-              onPressed: _addCustomDomain,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _softSage,
-                foregroundColor: _forest,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 15,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Text(
-                'Add',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-          ],
+        TechnologyDiscoveryPicker(
+          selectedDomains: _selectedDomains,
+          selectedTechFamiliarity: _selectedTechFamiliarity,
+          onToggleDomain: (domain) {
+            setState(() {
+              if (_selectedDomains.contains(domain)) {
+                _selectedDomains.remove(domain);
+              } else {
+                _selectedDomains.add(domain);
+              }
+            });
+          },
+          onSetTech: (tech, familiarity) {
+            setState(() {
+              _selectedTechFamiliarity[tech] = familiarity;
+              _customTopics.add(tech);
+            });
+          },
+          onRemoveTech: (tech) {
+            setState(() {
+              _selectedTechFamiliarity.remove(tech);
+              _customTopics.remove(tech);
+            });
+          },
         ),
       ],
     );
@@ -920,7 +920,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildEditProfileBody() {
-    final allDomainOptions = <String>{..._presetDomains, ..._selectedDomains};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -937,71 +936,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             TextField(
               controller: _nameController,
               decoration: _decoration('Display name'),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Tech areas you want to follow',
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: _forest,
-                fontSize: 13,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: allDomainOptions
-                  .map(
-                    (domain) => FilterChip(
-                      label: Text(domain),
-                      selected: _selectedDomains.contains(domain),
-                      selectedColor: _softSage,
-                      checkmarkColor: _forest,
-                      onSelected: (selected) {
-                        setState(() {
-                          if (selected) {
-                            _selectedDomains.add(domain);
-                          } else {
-                            _selectedDomains.remove(domain);
-                          }
-                        });
-                      },
-                    ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _customInterestController,
-                    onSubmitted: (_) => _addCustomDomain(),
-                    decoration: _decoration('Add another topic'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: _addCustomDomain,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _softSage,
-                    foregroundColor: _forest,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 15,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Text(
-                    'Add',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ],
             ),
             const SizedBox(height: 16),
             const Text(
@@ -1027,6 +961,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   )
                   .toList(),
+            ),
+            const SizedBox(height: 18),
+            TechnologyDiscoveryPicker(
+              selectedDomains: _selectedDomains,
+              selectedTechFamiliarity: _selectedTechFamiliarity,
+              onToggleDomain: (domain) {
+                setState(() {
+                  if (_selectedDomains.contains(domain)) {
+                    _selectedDomains.remove(domain);
+                  } else {
+                    _selectedDomains.add(domain);
+                  }
+                });
+              },
+              onSetTech: (tech, familiarity) {
+                setState(() {
+                  _selectedTechFamiliarity[tech] = familiarity;
+                  _customTopics.add(tech);
+                });
+              },
+              onRemoveTech: (tech) {
+                setState(() {
+                  _selectedTechFamiliarity.remove(tech);
+                  _customTopics.remove(tech);
+                });
+              },
             ),
           ],
         ),
