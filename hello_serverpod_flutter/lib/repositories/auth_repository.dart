@@ -89,15 +89,66 @@ class AuthRepository {
     }
   }
 
-  /// Runs Google's official sign-in flow and verifies the resulting ID token
-  /// on the Serverpod backend.
+  /// Checks whether both the backend Google IDP and the client public OAuth
+  /// client ID are ready, initializing `GoogleSignIn` when possible.
+  ///
+  /// Uses compile-time `--dart-define=GOOGLE_SERVER_CLIENT_ID` first and falls
+  /// back to `client.googleIdp.getPublicClientId()` so older deployed servers
+  /// without `getPublicClientId` still keep Google Sign-In working.
+  Future<({bool serverConfigured, bool clientReady})>
+  checkGoogleAvailability() async {
+    try {
+      final serverConfigured = await _client.googleIdp.isConfigured();
+      if (!serverConfigured) {
+        return (serverConfigured: false, clientReady: false);
+      }
+
+      String? serverClientId = GoogleSignInService.resolvePublicClientId();
+      if (serverClientId == null) {
+        try {
+          serverClientId = await _client.googleIdp.getPublicClientId();
+        } catch (_) {
+          // Server build may predate getPublicClientId; fall through cleanly.
+          serverClientId = null;
+        }
+      }
+
+      final clientReady = await GoogleSignInService.ensureInitialized(
+        serverProvidedClientId: serverClientId,
+      );
+      return (serverConfigured: true, clientReady: clientReady);
+    } catch (_) {
+      return (
+        serverConfigured: false,
+        clientReady: GoogleSignInService.isClientConfigured,
+      );
+    }
+  }
+
+  /// Completes authentication on Serverpod using a Google OpenID [idToken]
+  /// (used by both native `authenticate()` and Web GIS `renderButton()`).
+  Future<AuthSuccess> completeGoogleLoginWithIdToken(String idToken) async {
+    try {
+      final authSuccess = await _client.googleIdp.login(
+        idToken: idToken,
+        accessToken: null,
+      );
+      await _client.auth.updateSignedInUser(authSuccess);
+      return authSuccess;
+    } catch (e) {
+      throw ApiError.from(e);
+    }
+  }
+
+  /// Runs Google's official native sign-in flow (Android/iOS) and verifies the
+  /// resulting ID token on the Serverpod backend.
   ///
   /// Returns `null` when the user cancels account selection cleanly.
   /// Never stores or handles any Google OAuth client secret on the client.
   Future<AuthSuccess?> loginWithGoogle() async {
     try {
-      final serverConfigured = await _client.googleIdp.isConfigured();
-      if (!serverConfigured) {
+      final availability = await checkGoogleAvailability();
+      if (!availability.serverConfigured) {
         throw const ApiError(
           kind: ApiErrorKind.validation,
           code: 'google_auth_not_configured',
@@ -110,12 +161,7 @@ class AuthRepository {
       final idToken = await GoogleSignInService.requestIdToken();
       if (idToken == null) return null;
 
-      final authSuccess = await _client.googleIdp.login(
-        idToken: idToken,
-        accessToken: null,
-      );
-      await _client.auth.updateSignedInUser(authSuccess);
-      return authSuccess;
+      return await completeGoogleLoginWithIdToken(idToken);
     } catch (e) {
       throw ApiError.from(e);
     }

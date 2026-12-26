@@ -10,7 +10,6 @@ import 'navigation/skillbridge_nav.dart';
 import 'repositories/dashboard_repository.dart';
 import 'repositories/guidance_repository.dart';
 import 'repositories/notification_repository.dart';
-import 'screens/profile_screen.dart';
 import 'widgets/guest_sign_in_sheet.dart';
 import 'widgets/skillbridge_intro_sheet.dart';
 
@@ -38,33 +37,49 @@ class SkillBridgeStreamPage extends StatelessWidget {
             case 0:
               return;
             case 1:
-              navigateToSkillBridgeSection(context, SkillBridgeSection.goals);
+              navigateToSkillBridgeSection(
+                context,
+                SkillBridgeSection.technologyIntelligence,
+              );
             case 2:
-              navigateToSkillBridgeSection(context, SkillBridgeSection.skills);
+              navigateToSkillBridgeSection(context, SkillBridgeSection.goals);
             case 3:
-              navigateToSkillBridgeSection(context, SkillBridgeSection.profile);
+              navigateToSkillBridgeSection(
+                context,
+                SkillBridgeSection.projects,
+              );
+            case 4:
+              navigateToSkillBridgeSection(
+                context,
+                SkillBridgeSection.opportunities,
+              );
           }
         },
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.route_outlined),
             selectedIcon: Icon(Icons.route, color: Color(0xFF244B3A)),
-            label: 'Dashboard',
+            label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.flag_outlined),
-            selectedIcon: Icon(Icons.flag, color: Color(0xFF244B3A)),
-            label: 'Goals',
+            icon: Icon(Icons.auto_awesome_outlined),
+            selectedIcon: Icon(Icons.auto_awesome, color: Color(0xFF244B3A)),
+            label: 'Tech',
           ),
           NavigationDestination(
-            icon: Icon(Icons.psychology_outlined),
-            selectedIcon: Icon(Icons.psychology, color: Color(0xFF244B3A)),
-            label: 'Skills',
+            icon: Icon(Icons.school_outlined),
+            selectedIcon: Icon(Icons.school, color: Color(0xFF244B3A)),
+            label: 'Learn',
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person, color: Color(0xFF244B3A)),
-            label: 'Profile',
+            icon: Icon(Icons.lightbulb_outline),
+            selectedIcon: Icon(Icons.lightbulb, color: Color(0xFF244B3A)),
+            label: 'Projects',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.public),
+            selectedIcon: Icon(Icons.public, color: Color(0xFF244B3A)),
+            label: 'Explore',
           ),
         ],
       ),
@@ -93,7 +108,6 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
   bool _loadingContext = true;
   bool _refreshingAi = false;
   bool _contextUnavailable = false;
-  bool _autoIntroChecked = false;
   String? _aiMessage;
   String? _aiError;
 
@@ -107,7 +121,6 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
     );
     if (widget.isGuest) {
       _loadingContext = false;
-      _autoIntroChecked = true;
     } else {
       _notificationStreamManager.start();
       _loadLiveContext();
@@ -154,16 +167,6 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
         _topRecommendation = activeRecs.isNotEmpty ? activeRecs.first : null;
         _loadingContext = false;
       });
-      if (!_autoIntroChecked &&
-          snapshot.context.goals.isEmpty &&
-          snapshot.context.skills.isEmpty) {
-        _autoIntroChecked = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) showSkillBridgeIntroSheet(context);
-        });
-      } else {
-        _autoIntroChecked = true;
-      }
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -262,317 +265,296 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
     final selected = stages[selectedStage];
 
     return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(),
 
-            if (widget.isGuest) ...[
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 9,
+                if (widget.isGuest) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEAF0E8),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFD5DFCF)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.only(top: 2),
+                              child: Icon(
+                                Icons.explore_outlined,
+                                size: 16,
+                                color: Color(0xFF244B3A),
+                              ),
+                            ),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Guest Mode (temporary preview): You can read Tech Updates & Public Opportunities. Personal data is not saved or carried over.',
+                                style: TextStyle(
+                                  fontSize: 11.8,
+                                  height: 1.35,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF244B3A),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                              ),
+                              onPressed: () => authState.exitGuestMode(
+                                startRegistration: true,
+                              ),
+                              child: const Text(
+                                'Create free account',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF244B3A),
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                              ),
+                              onPressed: () => authState.exitGuestMode(),
+                              child: const Text(
+                                'Sign in',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF42694F),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                const SizedBox(height: 22),
+
+                const Text(
+                  'Your growth,',
+                  style: TextStyle(
+                    fontSize: 30,
+                    height: 1.08,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF244B3A),
+                  ),
                 ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF0E8),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFD5DFCF)),
+
+                const Text(
+                  'in motion.',
+                  style: TextStyle(
+                    fontSize: 30,
+                    height: 1.08,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF9B855B),
+                  ),
                 ),
-                child: Row(
+
+                const SizedBox(height: 8),
+
+                const Text(
+                  'Stay up to date with tech, pick what to learn, and grow at your own pace.',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    height: 1.45,
+                    color: Color(0xFF65665D),
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                _buildFirstTimeIntroCard(context),
+
+                const SizedBox(height: 22),
+
+                const Row(
                   children: [
-                    const Icon(
-                      Icons.explore_outlined,
-                      size: 16,
-                      color: Color(0xFF244B3A),
+                    Icon(
+                      Icons.route_outlined,
+                      size: 19,
+                      color: Color(0xFF456B55),
                     ),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text(
-                        'Browsing as Guest — sign in anytime to save goals and plans.',
-                        style: TextStyle(
-                          fontSize: 11.8,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF244B3A),
-                        ),
-                      ),
-                    ),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                      ),
-                      onPressed: () => authState.exitGuestMode(),
-                      child: const Text(
-                        'Sign in',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF244B3A),
-                        ),
+                    SizedBox(width: 9),
+                    Text(
+                      'YOUR GROWTH JOURNEY',
+                      style: TextStyle(
+                        fontSize: 12,
+                        letterSpacing: 1.4,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF315641),
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
 
-            const SizedBox(height: 22),
+                const SizedBox(height: 15),
 
-            const Text(
-              'Your growth,',
-              style: TextStyle(
-                fontSize: 30,
-                height: 1.08,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF244B3A),
-              ),
-            ),
-
-            const Text(
-              'in motion.',
-              style: TextStyle(
-                fontSize: 30,
-                height: 1.08,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF9B855B),
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            const Text(
-              'Stay up to date with tech, pick what to learn, and grow at your own pace.',
-              style: TextStyle(
-                fontSize: 13.5,
-                height: 1.45,
-                color: Color(0xFF65665D),
-              ),
-            ),
-
-            const SizedBox(height: 14),
-
-            _buildFirstTimeIntroCard(context),
-
-            const SizedBox(height: 22),
-
-            const Row(
-              children: [
-                Icon(
-                  Icons.route_outlined,
-                  size: 19,
-                  color: Color(0xFF456B55),
-                ),
-                SizedBox(width: 9),
-                Text(
-                  'YOUR GROWTH JOURNEY',
-                  style: TextStyle(
-                    fontSize: 12,
-                    letterSpacing: 1.4,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF315641),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 15),
-
-            Container(
-              height: 380,
-              decoration: BoxDecoration(
-                color: const Color(0xFF203D30),
-                borderRadius: BorderRadius.circular(25),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF203D30).withValues(alpha: 0.16),
-                    blurRadius: 20,
-                    offset: const Offset(0, 9),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(25),
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: NatureBackgroundPainter(),
+                Container(
+                  height: 380,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF203D30),
+                    borderRadius: BorderRadius.circular(25),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF203D30).withValues(alpha: 0.16),
+                        blurRadius: 20,
+                        offset: const Offset(0, 9),
                       ),
-                    ),
-
-                    const Positioned(
-                      left: 20,
-                      top: 20,
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.eco_outlined,
-                            size: 17,
-                            color: Color(0xFFC6D8B8),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(25),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: NatureBackgroundPainter(),
                           ),
-                          SizedBox(width: 8),
-                          Text(
-                            'YOUR LEARNING PATH',
-                            style: TextStyle(
-                              color: Color(0xFFE5EAD9),
-                              fontWeight: FontWeight.w800,
-                              fontSize: 11,
-                              letterSpacing: 1.2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
 
-                    Positioned.fill(
-                      top: 55,
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: SizedBox(
-                          width: stages.length * 160.0,
-                          height: 310,
-                          child: Stack(
+                        const Positioned(
+                          left: 20,
+                          top: 20,
+                          child: Row(
                             children: [
-                              Positioned.fill(
-                                child: CustomPaint(
-                                  painter: JourneyPainter(),
+                              Icon(
+                                Icons.eco_outlined,
+                                size: 17,
+                                color: Color(0xFFC6D8B8),
+                              ),
+                              SizedBox(width: 8),
+                              Text(
+                                'YOUR LEARNING PATH',
+                                style: TextStyle(
+                                  color: Color(0xFFE5EAD9),
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 11,
+                                  letterSpacing: 1.2,
                                 ),
                               ),
-
-                              for (int i = 0; i < stages.length; i++)
-                                Positioned(
-                                  left: i * 160.0 + 8,
-                                  top: i.isEven ? 12 : 188,
-                                  child: JourneyNodeCard(
-                                    stage: stages[i],
-                                    index: i,
-                                    selected: selectedStage == i,
-                                    onTap: () {
-                                      setState(() {
-                                        selectedStage = i;
-                                      });
-                                    },
-                                  ),
-                                ),
                             ],
                           ),
                         ),
-                      ),
-                    ),
 
-                    Positioned(
-                      left: 18,
-                      right: 18,
-                      bottom: 16,
-                      child: Row(
-                        children: [
-                          const Text(
-                            'START',
-                            style: TextStyle(
-                              color: Color(0xFFC6D8B8),
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1,
+                        Positioned.fill(
+                          top: 55,
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: SizedBox(
+                              width: stages.length * 160.0,
+                              height: 310,
+                              child: Stack(
+                                children: [
+                                  Positioned.fill(
+                                    child: CustomPaint(
+                                      painter: JourneyPainter(),
+                                    ),
+                                  ),
+
+                                  for (int i = 0; i < stages.length; i++)
+                                    Positioned(
+                                      left: i * 160.0 + 8,
+                                      top: i.isEven ? 12 : 188,
+                                      child: JourneyNodeCard(
+                                        stage: stages[i],
+                                        index: i,
+                                        selected: selectedStage == i,
+                                        onTap: () {
+                                          setState(() {
+                                            selectedStage = i;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                          const Spacer(),
-                          Text(
-                            selected.title.toUpperCase(),
-                            style: const TextStyle(
-                              color: Color(0xFFF0D69A),
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                          const Spacer(),
-                          const Text(
-                            'YOUR DESTINATION',
-                            style: TextStyle(
-                              color: Color(0xFFC6D8B8),
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 25),
-
-            const Text(
-              'Your next step',
-              style: TextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF244B3A),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            _buildLiveGuidanceCard(),
-
-            const SizedBox(height: 12),
-
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 350),
-              child: Container(
-                key: ValueKey(selectedStage),
-                width: double.infinity,
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(19),
-                  border: Border.all(
-                    color: const Color(0xFFE5E0D4),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          height: 43,
-                          width: 43,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE9EFE7),
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                          child: Icon(
-                            selected.icon,
-                            color: const Color(0xFF42694F),
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+
+                        Positioned(
+                          left: 18,
+                          right: 18,
+                          bottom: 16,
+                          child: Row(
                             children: [
-                              Text(
-                                selected.title,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF294B39),
+                              const Flexible(
+                                child: Text(
+                                  'START',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Color(0xFFC6D8B8),
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1,
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: 3),
-                              Text(
-                                selected.subtitle,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: Color(0xFF858478),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  selected.title.toUpperCase(),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFFF0D69A),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Flexible(
+                                child: Text(
+                                  'YOUR DESTINATION',
+                                  textAlign: TextAlign.right,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Color(0xFFC6D8B8),
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1,
+                                  ),
                                 ),
                               ),
                             ],
@@ -580,131 +562,284 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
                         ),
                       ],
                     ),
-
-                    const SizedBox(height: 16),
-
-                    Text(
-                      selected.detail,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.5,
-                        color: Color(0xFF65665D),
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    Material(
-                      color: const Color(0xFFEAF0E8),
-                      borderRadius: BorderRadius.circular(12),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () => navigateToSkillBridgeSection(
-                          context,
-                          _stageDestination(selectedStage),
-                        ),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 13,
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.auto_awesome,
-                                color: Color(0xFF42694F),
-                                size: 17,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  selected.action,
-                                  style: const TextStyle(
-                                    color: Color(0xFF315641),
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              const Icon(
-                                Icons.arrow_forward_ios,
-                                color: Color(0xFF42694F),
-                                size: 14,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+
+                const SizedBox(height: 25),
+
+                const Text(
+                  'Your next step',
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF244B3A),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                _buildLiveGuidanceCard(),
+
+                const SizedBox(height: 12),
+
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
+                  child: Container(
+                    key: ValueKey(selectedStage),
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(19),
+                      border: Border.all(
+                        color: const Color(0xFFE5E0D4),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              height: 43,
+                              width: 43,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE9EFE7),
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                              child: Icon(
+                                selected.icon,
+                                color: const Color(0xFF42694F),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    selected.title,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF294B39),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    selected.subtitle,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Color(0xFF858478),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        Text(
+                          selected.detail,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            height: 1.5,
+                            color: Color(0xFF65665D),
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        Material(
+                          color: const Color(0xFFEAF0E8),
+                          borderRadius: BorderRadius.circular(12),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => navigateToSkillBridgeSection(
+                              context,
+                              _stageDestination(selectedStage),
+                            ),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 13,
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.auto_awesome,
+                                    color: Color(0xFF42694F),
+                                    size: 17,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      selected.action,
+                                      style: const TextStyle(
+                                        color: Color(0xFF315641),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  const Icon(
+                                    Icons.arrow_forward_ios,
+                                    color: Color(0xFF42694F),
+                                    size: 14,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 25),
+
+                _buildDashboardIntelligenceSection(),
+
+                const SizedBox(height: 25),
+
+                const Text(
+                  'Keep exploring',
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF244B3A),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                _exploreTile(
+                  Icons.auto_awesome,
+                  'Latest Tech Updates',
+                  "See what's new and changing in technology.",
+                  () => navigateToSkillBridgeSection(
+                    context,
+                    SkillBridgeSection.technologyIntelligence,
+                  ),
+                ),
+
+                _exploreTile(
+                  Icons.school_outlined,
+                  'Your Learning Plan',
+                  'Follow clear step-by-step plans for your goals.',
+                  () => navigateToSkillBridgeSection(
+                    context,
+                    SkillBridgeSection.learningRoadmaps,
+                  ),
+                ),
+
+                _exploreTile(
+                  Icons.lightbulb_outline,
+                  'Your Projects',
+                  'Turn ideas into real projects you can share.',
+                  () => navigateToSkillBridgeSection(
+                    context,
+                    SkillBridgeSection.projects,
+                  ),
+                ),
+
+                _exploreTile(
+                  Icons.public,
+                  'Opportunities for You',
+                  'Find hackathons, internships, and events.',
+                  () => navigateToSkillBridgeSection(
+                    context,
+                    SkillBridgeSection.opportunities,
+                  ),
+                ),
+              ],
             ),
-
-            const SizedBox(height: 25),
-
-            _buildDashboardIntelligenceSection(),
-
-            const SizedBox(height: 25),
-
-            const Text(
-              'Keep exploring',
-              style: TextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF244B3A),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            _exploreTile(
-              Icons.auto_awesome,
-              'Latest Tech Updates',
-              "See what's new and changing in technology.",
-              () => navigateToSkillBridgeSection(
-                context,
-                SkillBridgeSection.technologyIntelligence,
-              ),
-            ),
-
-            _exploreTile(
-              Icons.school_outlined,
-              'Your Learning Plan',
-              'Follow clear step-by-step plans for your goals.',
-              () => navigateToSkillBridgeSection(
-                context,
-                SkillBridgeSection.learningRoadmaps,
-              ),
-            ),
-
-            _exploreTile(
-              Icons.lightbulb_outline,
-              'Your Projects',
-              'Turn ideas into real projects you can share.',
-              () => navigateToSkillBridgeSection(
-                context,
-                SkillBridgeSection.projects,
-              ),
-            ),
-
-            _exploreTile(
-              Icons.public,
-              'Opportunities for You',
-              'Find hackathons, internships, and events.',
-              () => navigateToSkillBridgeSection(
-                context,
-                SkillBridgeSection.opportunities,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildFirstTimeIntroCard(BuildContext context) {
+    final ctx = _snapshot?.context;
+    final showStarterChecklist =
+        !widget.isGuest &&
+        ctx != null &&
+        (ctx.goals.isEmpty || ctx.skills.isEmpty || ctx.activeRoadmaps.isEmpty);
+
+    Widget checklistStep({
+      required bool done,
+      required String title,
+      required String subtitle,
+      required String actionLabel,
+      required VoidCallback onTap,
+    }) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Material(
+          color: done ? const Color(0xFFEAF0E8) : const Color(0xFFF6F4EE),
+          borderRadius: BorderRadius.circular(13),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(13),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  Icon(
+                    done
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked,
+                    size: 18,
+                    color: done
+                        ? const Color(0xFF244B3A)
+                        : const Color(0xFF77766C),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 12.8,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF244B3A),
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          subtitle,
+                          style: const TextStyle(
+                            fontSize: 11.2,
+                            color: Color(0xFF6F7166),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    done ? 'Done' : actionLabel,
+                    style: const TextStyle(
+                      fontSize: 11.8,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF244B3A),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     Widget miniTile(
       IconData icon,
       String title,
@@ -730,6 +865,8 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
                       children: [
                         Text(
                           title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
@@ -738,6 +875,8 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
                         ),
                         Text(
                           hint,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 10.5,
                             color: Color(0xFF6F7166),
@@ -772,87 +911,147 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              miniTile(
-                Icons.auto_awesome_outlined,
-                'Tech Updates',
-                "What's new",
-                () => navigateToSkillBridgeSection(
-                  context,
-                  SkillBridgeSection.technologyIntelligence,
-                ),
+          if (showStarterChecklist) ...[
+            const Text(
+              'START HERE · YOUR FIRST STEPS',
+              style: TextStyle(
+                fontSize: 10.5,
+                letterSpacing: 1.1,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF42694F),
               ),
-              const SizedBox(width: 8),
-              miniTile(
-                Icons.route_outlined,
-                'Learning Plan',
-                'Step by step',
-                () => navigateToSkillBridgeSection(
-                  context,
-                  SkillBridgeSection.learningRoadmaps,
-                ),
+            ),
+            const SizedBox(height: 8),
+            checklistStep(
+              done: ctx.goals.isNotEmpty,
+              title: 'Set a learning goal',
+              subtitle: ctx.goals.isNotEmpty
+                  ? '${ctx.goals.length} goal(s) saved'
+                  : 'Give SkillBridge one clear target to guide your plan.',
+              actionLabel: 'Add goal',
+              onTap: () => navigateToSkillBridgeSection(
+                context,
+                SkillBridgeSection.goals,
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              miniTile(
-                Icons.build_outlined,
-                'Projects',
-                'Build & track',
-                () => navigateToSkillBridgeSection(
-                  context,
-                  SkillBridgeSection.projects,
-                ),
+            ),
+            checklistStep(
+              done: ctx.skills.isNotEmpty,
+              title: 'Add a skill to build or track',
+              subtitle: ctx.skills.isNotEmpty
+                  ? '${ctx.skills.length} skill(s) recorded'
+                  : 'List tools you already know or want to practice next.',
+              actionLabel: 'Add skill',
+              onTap: () => navigateToSkillBridgeSection(
+                context,
+                SkillBridgeSection.skills,
               ),
-              const SizedBox(width: 8),
-              miniTile(
-                Icons.public,
-                'Opportunities',
-                'Events & jobs',
-                () => navigateToSkillBridgeSection(
-                  context,
-                  SkillBridgeSection.opportunities,
-                ),
+            ),
+            checklistStep(
+              done: ctx.activeRoadmaps.isNotEmpty,
+              title: 'Start a step-by-step learning plan',
+              subtitle: ctx.activeRoadmaps.isNotEmpty
+                  ? '${ctx.activeRoadmaps.length} active plan(s)'
+                  : 'Generate a simple roadmap from any goal.',
+              actionLabel: 'Create plan',
+              onTap: () => navigateToSkillBridgeSection(
+                context,
+                SkillBridgeSection.learningRoadmaps,
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: () => navigateToSkillBridgeSection(
+            ),
+          ] else ...[
+            Row(
+              children: [
+                miniTile(
+                  Icons.auto_awesome_outlined,
+                  'Tech Updates',
+                  "What's new",
+                  () => navigateToSkillBridgeSection(
                     context,
                     SkillBridgeSection.technologyIntelligence,
                   ),
-                  icon: const Icon(Icons.trending_up_rounded, size: 16),
-                  label: const Text(
-                    'Explore Tech Updates',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                ),
+                const SizedBox(width: 8),
+                miniTile(
+                  Icons.school_outlined,
+                  'My Learning',
+                  'Goals & plan',
+                  () => navigateToSkillBridgeSection(
+                    context,
+                    SkillBridgeSection.goals,
                   ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF244B3A),
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 11),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                miniTile(
+                  Icons.build_outlined,
+                  'Projects',
+                  'Build & track',
+                  () => navigateToSkillBridgeSection(
+                    context,
+                    SkillBridgeSection.projects,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                miniTile(
+                  Icons.public,
+                  'Opportunities',
+                  'Events & jobs',
+                  () => navigateToSkillBridgeSection(
+                    context,
+                    SkillBridgeSection.opportunities,
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ElevatedButton.icon(
+                onPressed: () => navigateToSkillBridgeSection(
+                  context,
+                  showStarterChecklist && ctx.goals.isEmpty
+                      ? SkillBridgeSection.goals
+                      : SkillBridgeSection.technologyIntelligence,
+                ),
+                icon: Icon(
+                  showStarterChecklist && ctx.goals.isEmpty
+                      ? Icons.flag_outlined
+                      : Icons.trending_up_rounded,
+                  size: 16,
+                ),
+                label: Text(
+                  showStarterChecklist && ctx.goals.isEmpty
+                      ? 'Start Here: Set a goal'
+                      : 'Explore Tech Updates',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF244B3A),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
               OutlinedButton.icon(
                 onPressed: () => showSkillBridgeIntroSheet(context),
                 icon: const Icon(Icons.help_outline_rounded, size: 16),
                 label: const Text(
-                  'Tour',
+                  'Quick tour',
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
                 ),
                 style: OutlinedButton.styleFrom(
@@ -875,6 +1074,94 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
   }
 
   Widget _buildLiveGuidanceCard() {
+    if (widget.isGuest) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEAF0E8),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFD5DFCF)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(
+                  Icons.explore_outlined,
+                  color: Color(0xFF244B3A),
+                  size: 18,
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'START HERE AS A GUEST',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      letterSpacing: 1.1,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF315641),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Read today’s Tech Updates or explore Public Opportunities right now. Whenever you want saved goals, skills, or learning plans, create a free account.',
+              style: TextStyle(
+                fontSize: 12.8,
+                height: 1.45,
+                color: Color(0xFF42694F),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ElevatedButton(
+                  onPressed: () => navigateToSkillBridgeSection(
+                    context,
+                    SkillBridgeSection.technologyIntelligence,
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF244B3A),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Browse Tech Updates',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                OutlinedButton(
+                  onPressed: () => authState.exitGuestMode(
+                    startRegistration: true,
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF244B3A),
+                    side: const BorderSide(color: Color(0xFFC6D2BF)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Create free account',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
     final rec = _topRecommendation;
     final ctx = _snapshot?.context;
     final firstGoal = ctx != null && ctx.goals.isNotEmpty
@@ -998,9 +1285,69 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
                 color: Color(0xFF42694F),
               ),
             ),
+          ] else if (firstGoal == null) ...[
+            const Text(
+              'Start Here: Pick your first learning goal',
+              style: TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF244B3A),
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'Add one goal so SkillBridge can suggest clear next steps, roadmaps, and relevant projects for you.',
+              style: TextStyle(
+                fontSize: 12.5,
+                height: 1.4,
+                color: Color(0xFF5D6B4A),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ElevatedButton(
+                  onPressed: () => navigateToSkillBridgeSection(
+                    context,
+                    SkillBridgeSection.goals,
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF244B3A),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Add a learning goal',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                OutlinedButton(
+                  onPressed: () => navigateToSkillBridgeSection(
+                    context,
+                    SkillBridgeSection.technologyIntelligence,
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF244B3A),
+                    side: const BorderSide(color: Color(0xFFC6D2BF)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
+                    'Browse Tech Updates',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
           ] else
             const Text(
-              'No active recommendations yet. Open Guidance to generate rule-based or Gemini suggestions from your profile and goals.',
+              'You have an active goal! Open Guidance or tap Update insights to get tailored next actions.',
               style: TextStyle(
                 fontSize: 12.5,
                 height: 1.4,
@@ -1093,16 +1440,18 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const Expanded(
-              child: Text(
-                'Your Growth Overview',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF244B3A),
-                ),
+            const Text(
+              'Your Growth Overview',
+              style: TextStyle(
+                fontSize: 21,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF244B3A),
               ),
             ),
             OutlinedButton.icon(
@@ -1201,7 +1550,7 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
                 ? insight.currentDirection
                 : ctx.goals.isNotEmpty
                 ? 'Active goal: "${ctx.goals.first.title}" (${ctx.goals.first.category}).'
-                : 'No learning goals recorded yet. Add a goal to anchor your direction.',
+                : 'Tap to add your first learning goal — everything else builds from here.',
             onTap: () => navigateToSkillBridgeSection(
               context,
               SkillBridgeSection.goals,
@@ -1215,7 +1564,7 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
             body: insight != null
                 ? insight.recommendedNextAction
                 : (_topRecommendation?.suggestedAction ??
-                      'Open Suggestions For You or tap Update insights to generate your next step.'),
+                      'Tap to generate rule-based or AI next steps from your goals.'),
             onTap: () => navigateToSkillBridgeSection(
               context,
               SkillBridgeSection.guidance,
@@ -1230,7 +1579,7 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
                 ? insight.technologyToExplore
                 : ctx.recentTechnologyUpdates.isNotEmpty
                 ? '${ctx.recentTechnologyUpdates.first.title} (${ctx.recentTechnologyUpdates.first.sourceName} · ${ctx.recentTechnologyUpdates.first.evidenceStatus.name}).'
-                : 'No technology updates synced yet.',
+                : 'Tap to browse or sync recent tech updates.',
             onTap: () => navigateToSkillBridgeSection(
               context,
               SkillBridgeSection.technologyIntelligence,
@@ -1245,7 +1594,7 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
                 ? insight.relevantOpportunities
                 : ctx.upcomingOpportunities.isNotEmpty
                 ? '${ctx.upcomingOpportunities.first.title} (${ctx.upcomingOpportunities.first.organization}). ${ctx.upcomingOpportunities.length} upcoming item(s) tracked.'
-                : 'No upcoming opportunities tracked yet.',
+                : 'Tap to explore public hackathons, events, and early-career opportunities.',
             onTap: () => navigateToSkillBridgeSection(
               context,
               SkillBridgeSection.opportunities,
@@ -1261,7 +1610,7 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
                 ? insight.skillGaps
                 : ctx.skills.isNotEmpty
                 ? 'Recorded: ${ctx.skills.take(3).map((s) => '${s.skillName} (${s.verificationStatus.name})').join(', ')}.'
-                : 'No skills recorded yet.',
+                : 'Tap to add skills you already know or want to practice next.',
             onTap: () => navigateToSkillBridgeSection(
               context,
               SkillBridgeSection.skills,
@@ -1276,7 +1625,7 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
                 ? insight.roadmapPriority
                 : ctx.activeRoadmaps.isNotEmpty
                 ? '${ctx.activeRoadmaps.first.title} (${ctx.activeRoadmaps.first.status.name}).'
-                : 'No learning roadmaps created yet.',
+                : 'Tap to turn a goal into a step-by-step learning plan.',
             onTap: () => navigateToSkillBridgeSection(
               context,
               SkillBridgeSection.learningRoadmaps,
@@ -1291,7 +1640,7 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
                 ? insight.projectSuggestion
                 : ctx.projects.isNotEmpty
                 ? '${ctx.projects.first.title} (${ctx.projects.first.projectStage.name}).'
-                : 'No project workspaces created yet.',
+                : 'Tap to start a small project workspace to apply what you learn.',
             onTap: () => navigateToSkillBridgeSection(
               context,
               SkillBridgeSection.projects,
@@ -1407,10 +1756,17 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
                         ),
                       ),
                     ),
-                    _smallBadge(
-                      badgeLabel,
-                      isAi ? const Color(0xFFDDE8E1) : const Color(0xFFF0ECE2),
-                      isAi ? const Color(0xFF244B3A) : const Color(0xFF65665D),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: _smallBadge(
+                        badgeLabel,
+                        isAi
+                            ? const Color(0xFFDDE8E1)
+                            : const Color(0xFFF0ECE2),
+                        isAi
+                            ? const Color(0xFF244B3A)
+                            : const Color(0xFF65665D),
+                      ),
                     ),
                   ],
                 ),
@@ -1440,6 +1796,8 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
       ),
       child: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: fg),
       ),
     );
@@ -1532,28 +1890,33 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
           ),
         ),
         const SizedBox(width: 10),
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'SkillBridge',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF244B3A),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'SkillBridge',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF244B3A),
+                ),
               ),
-            ),
-            Text(
-              'GROW WITH TECHNOLOGY',
-              style: TextStyle(
-                fontSize: 8,
-                letterSpacing: 1.4,
-                color: Color(0xFF77766C),
+              Text(
+                'GROW WITH TECHNOLOGY',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 8,
+                  letterSpacing: 1.4,
+                  color: Color(0xFF77766C),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        const Spacer(),
         if (widget.isGuest)
           OutlinedButton(
             onPressed: () => authState.exitGuestMode(),
@@ -1628,13 +1991,10 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
         const SizedBox(width: 8),
         InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const ProfileScreen(isOnboarding: false),
-              ),
-            );
-          },
+          onTap: () => navigateToSkillBridgeSection(
+            context,
+            SkillBridgeSection.profile,
+          ),
           child: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(

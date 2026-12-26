@@ -67,6 +67,8 @@ class SkillBridgeAuthState extends ChangeNotifier {
   final FlutterAuthSessionManager _sessionManager;
   AuthSnapshot _snapshot = const AuthSnapshot.initializing();
   bool _disposed = false;
+  bool _preferRegister = false;
+  String? _postExitRoute;
 
   SkillBridgeAuthState({
     required this._sessionManager,
@@ -80,6 +82,8 @@ class SkillBridgeAuthState extends ChangeNotifier {
   ApiError? get error => _snapshot.error;
   bool get isAuthenticated => _sessionManager.isAuthenticated;
   bool get isGuest => _snapshot.isGuest;
+  bool get preferRegister => _preferRegister;
+  String? get postExitRoute => _postExitRoute;
 
   /// Enters read-only Guest Mode completely separate from Serverpod auth
   /// sessions. Never creates fake accounts or persists user data.
@@ -88,12 +92,18 @@ class SkillBridgeAuthState extends ChangeNotifier {
       _syncFromSessionManager();
       return;
     }
+    _preferRegister = false;
+    _postExitRoute = null;
     _setSnapshot(const AuthSnapshot.guest());
   }
 
-  /// Leaves Guest Mode and returns to the Sign-In screen.
-  void exitGuestMode() {
+  /// Leaves Guest Mode and returns to Sign-In, Create Account, or Landing.
+  void exitGuestMode({bool? startRegistration}) {
     if (_snapshot.isGuest) {
+      _preferRegister = startRegistration == true;
+      _postExitRoute = startRegistration == true
+          ? '/create-account'
+          : '/sign-in';
       _setSnapshot(const AuthSnapshot.signedOut());
     }
   }
@@ -191,8 +201,11 @@ class SkillBridgeAuthState extends ChangeNotifier {
   void _syncFromSessionManager() {
     final authInfo = _sessionManager.authInfo;
     if (authInfo == null) {
+      _postExitRoute = null;
       _setSnapshot(const AuthSnapshot.signedOut());
     } else {
+      _preferRegister = false;
+      _postExitRoute = null;
       _setSnapshot(
         AuthSnapshot.signedIn(authUserId: authInfo.authUserId.toString()),
       );

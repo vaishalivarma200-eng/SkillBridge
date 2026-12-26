@@ -82,7 +82,90 @@ void navigateToSkillBridgeSection(
   Navigator.of(context).push(MaterialPageRoute(builder: (_) => destination));
 }
 
-/// Nature-inspired navigation drawer exposing all 10 SkillBridge sections.
+/// Segmented 1-tap switch shared across My Learning screens (Goals, Skills, Plan)
+/// so learners can move smoothly without duplicating screens or routes.
+class MyLearningSectionSwitch extends StatelessWidget {
+  final SkillBridgeSection currentSection;
+
+  const MyLearningSectionSwitch({
+    super.key,
+    required this.currentSection,
+  });
+
+  void _switchTo(BuildContext context, SkillBridgeSection target) {
+    if (target == currentSection) return;
+    final Widget destination = switch (target) {
+      SkillBridgeSection.goals => const GoalsScreen(),
+      SkillBridgeSection.skills => const SkillsScreen(),
+      SkillBridgeSection.learningRoadmaps => const RoadmapsScreen(),
+      _ => const GoalsScreen(),
+    };
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder<void>(
+        pageBuilder: (_, _, _) => destination,
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const tabs = <(SkillBridgeSection, String)>[
+      (SkillBridgeSection.goals, 'Goals'),
+      (SkillBridgeSection.skills, 'Skills'),
+      (SkillBridgeSection.learningRoadmaps, 'Plan'),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: SkillBridgePalette.warmPaper,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: SkillBridgePalette.border),
+        ),
+        child: Row(
+          children: [
+            for (final tab in tabs)
+              Expanded(
+                child: Material(
+                  color: currentSection == tab.$1
+                      ? SkillBridgePalette.forest
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(10),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => _switchTo(context, tab.$1),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Center(
+                        child: Text(
+                          tab.$2,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: currentSection == tab.$1
+                                ? Colors.white
+                                : SkillBridgePalette.forest,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Nature-inspired navigation drawer organized around the 5 primary pillars
+/// with secondary tools cleanly accessible below.
 class SkillBridgeDrawer extends StatelessWidget {
   final SkillBridgeSection currentSection;
 
@@ -91,27 +174,53 @@ class SkillBridgeDrawer extends StatelessWidget {
     this.currentSection = SkillBridgeSection.dashboard,
   });
 
+  bool _isMyLearningSelected() =>
+      currentSection == SkillBridgeSection.goals ||
+      currentSection == SkillBridgeSection.skills ||
+      currentSection == SkillBridgeSection.learningRoadmaps;
+
   @override
   Widget build(BuildContext context) {
-    final items = const <(SkillBridgeSection, IconData, String, String)>[
+    final isGuest = authState.isGuest;
+    const primaryItems = <(SkillBridgeSection, IconData, String, String, bool)>[
       (
         SkillBridgeSection.dashboard,
         Icons.route_outlined,
-        'Home',
-        'Your overview & journey',
+        'Dashboard',
+        'What should I do next?',
+        false,
+      ),
+      (
+        SkillBridgeSection.technologyIntelligence,
+        Icons.auto_awesome_outlined,
+        'Technology Updates',
+        'What is happening in tech?',
+        false,
       ),
       (
         SkillBridgeSection.goals,
-        Icons.flag_outlined,
-        'Your Goals',
-        'What you want to achieve',
+        Icons.school_outlined,
+        'My Learning',
+        'Goals, skills & learning plan',
+        true,
       ),
       (
-        SkillBridgeSection.skills,
-        Icons.psychology_outlined,
-        'Your Skills',
-        'What you know & are building',
+        SkillBridgeSection.projects,
+        Icons.lightbulb_outline,
+        'Projects',
+        'Build & improve projects',
+        false,
       ),
+      (
+        SkillBridgeSection.opportunities,
+        Icons.public,
+        'Opportunities',
+        'Hackathons, jobs & events',
+        false,
+      ),
+    ];
+
+    const secondaryItems = <(SkillBridgeSection, IconData, String, String)>[
       (
         SkillBridgeSection.guidance,
         Icons.assistant_direction_outlined,
@@ -119,34 +228,10 @@ class SkillBridgeDrawer extends StatelessWidget {
         'Personalized next actions',
       ),
       (
-        SkillBridgeSection.technologyIntelligence,
-        Icons.auto_awesome_outlined,
-        'Latest Tech Updates',
-        "What's changing in tech",
-      ),
-      (
-        SkillBridgeSection.learningRoadmaps,
-        Icons.school_outlined,
-        'Your Learning Plan',
-        'Step-by-step learning plans',
-      ),
-      (
-        SkillBridgeSection.projects,
-        Icons.lightbulb_outline,
-        'Your Projects',
-        "Ideas & work you're building",
-      ),
-      (
         SkillBridgeSection.growth,
         Icons.fact_check_outlined,
-        'Your Work & Progress',
+        'Work & Progress',
         'Milestones & proof of work',
-      ),
-      (
-        SkillBridgeSection.opportunities,
-        Icons.public,
-        'Opportunities for You',
-        'Hackathons, jobs & events',
       ),
       (
         SkillBridgeSection.notifications,
@@ -157,8 +242,8 @@ class SkillBridgeDrawer extends StatelessWidget {
       (
         SkillBridgeSection.profile,
         Icons.person_outline,
-        'Profile',
-        'Your interests & preferences',
+        'Profile & Preferences',
+        'Interests, cadence & sign out',
       ),
     ];
 
@@ -182,30 +267,55 @@ class SkillBridgeDrawer extends StatelessWidget {
                     child: const Icon(Icons.eco, color: Color(0xFFE8E8D8)),
                   ),
                   const SizedBox(width: 12),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'SkillBridge',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          color: SkillBridgePalette.forest,
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'SkillBridge',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: SkillBridgePalette.forest,
+                          ),
                         ),
-                      ),
-                      Text(
-                        'LIVING LEARNING ECOSYSTEM',
-                        style: TextStyle(
-                          fontSize: 8.5,
-                          letterSpacing: 1.1,
-                          color: SkillBridgePalette.muted,
+                        Text(
+                          'LIVING LEARNING ECOSYSTEM',
+                          style: TextStyle(
+                            fontSize: 8.5,
+                            letterSpacing: 1.1,
+                            color: SkillBridgePalette.muted,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
+            if (isGuest)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: SkillBridgePalette.warmPaper,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: SkillBridgePalette.border),
+                  ),
+                  child: const Text(
+                    'Guest Mode · Temporary read-only preview (Tech Updates & Public Opportunities)',
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.35,
+                      color: SkillBridgePalette.muted,
+                    ),
+                  ),
+                ),
+              ),
             const Divider(color: SkillBridgePalette.border, height: 1),
             Expanded(
               child: ListView(
@@ -214,7 +324,78 @@ class SkillBridgeDrawer extends StatelessWidget {
                   horizontal: 10,
                 ),
                 children: [
-                  for (final item in items)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(12, 4, 12, 6),
+                    child: Text(
+                      'START HERE · CORE',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.0,
+                        color: SkillBridgePalette.muted,
+                      ),
+                    ),
+                  ),
+                  for (final item in primaryItems)
+                    Builder(
+                      builder: (ctx) {
+                        final isSelected = item.$5
+                            ? _isMyLearningSelected()
+                            : currentSection == item.$1;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 2),
+                          child: ListTile(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            selected: isSelected,
+                            selectedTileColor: SkillBridgePalette.softSage,
+                            leading: Icon(
+                              item.$2,
+                              color: isSelected
+                                  ? SkillBridgePalette.forest
+                                  : SkillBridgePalette.sage,
+                            ),
+                            title: Text(
+                              item.$3,
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: isSelected
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
+                                color: SkillBridgePalette.ink,
+                              ),
+                            ),
+                            subtitle: Text(
+                              item.$4,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: SkillBridgePalette.muted,
+                              ),
+                            ),
+                            onTap: () {
+                              Navigator.of(context).pop();
+                              if (!isSelected) {
+                                navigateToSkillBridgeSection(context, item.$1);
+                              }
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(12, 12, 12, 6),
+                    child: Text(
+                      'MORE TOOLS',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.0,
+                        color: SkillBridgePalette.muted,
+                      ),
+                    ),
+                  ),
+                  for (final item in secondaryItems)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 2),
                       child: ListTile(
@@ -258,14 +439,14 @@ class SkillBridgeDrawer extends StatelessWidget {
               ),
             ),
             const Divider(color: SkillBridgePalette.border, height: 1),
-            if (authState.isGuest)
+            if (isGuest) ...[
               ListTile(
                 leading: const Icon(
-                  Icons.login_rounded,
+                  Icons.person_add_outlined,
                   color: SkillBridgePalette.forest,
                 ),
                 title: const Text(
-                  'Sign in / Create account',
+                  'Create free account',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -273,7 +454,7 @@ class SkillBridgeDrawer extends StatelessWidget {
                   ),
                 ),
                 subtitle: const Text(
-                  'Save goals, plans & personal progress',
+                  'Guest data does not carry over',
                   style: TextStyle(
                     fontSize: 11,
                     color: SkillBridgePalette.muted,
@@ -281,9 +462,28 @@ class SkillBridgeDrawer extends StatelessWidget {
                 ),
                 onTap: () {
                   Navigator.of(context).pop();
-                  authState.exitGuestMode();
+                  authState.exitGuestMode(startRegistration: true);
                 },
               ),
+              ListTile(
+                leading: const Icon(
+                  Icons.login_rounded,
+                  color: SkillBridgePalette.sage,
+                ),
+                title: const Text(
+                  'Sign in to existing account',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: SkillBridgePalette.forest,
+                  ),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  authState.exitGuestMode(startRegistration: false);
+                },
+              ),
+            ],
             ListTile(
               leading: const Icon(
                 Icons.help_outline_rounded,

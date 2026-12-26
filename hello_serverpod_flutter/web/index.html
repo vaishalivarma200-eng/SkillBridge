@@ -33,8 +33,87 @@
 
   <title>SkillBridge</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #F4F1E8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #sb-loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #F4F1E8;
+      color: #244B3A;
+      z-index: 9999;
+      transition: opacity 0.25s ease;
+    }
+    #sb-loader-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background-color: #244B3A;
+      color: #E8E8D8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    #sb-loader-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    #sb-loader-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #65665D;
+    }
+    #sb-loader-bar {
+      width: 120px;
+      height: 3px;
+      margin-top: 16px;
+      border-radius: 99px;
+      background-color: #DCE6D5;
+      overflow: hidden;
+    }
+    #sb-loader-bar span {
+      display: block;
+      width: 45%;
+      height: 100%;
+      border-radius: 99px;
+      background-color: #244B3A;
+      animation: sb-slide 1.2s ease-in-out infinite;
+    }
+    @keyframes sb-slide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+  </style>
 </head>
 <body>
+  <div id="sb-loader" aria-label="Loading SkillBridge">
+    <div id="sb-loader-badge">S</div>
+    <div id="sb-loader-title">SkillBridge</div>
+    <div id="sb-loader-sub">Loading your learning space…</div>
+    <div id="sb-loader-bar"><span></span></div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var loader = document.getElementById('sb-loader');
+      if (loader) {
+        loader.style.opacity = '0';
+        setTimeout(function () { loader.remove(); }, 260);
+      }
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

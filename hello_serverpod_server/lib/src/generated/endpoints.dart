@@ -681,6 +681,16 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['googleIdp'] as _i71axiz0.GoogleIdpEndpoint)
                   .isConfigured(session),
         ),
+        'getPublicClientId': _is.MethodConnector(
+          name: 'getPublicClientId',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['googleIdp'] as _i71axiz0.GoogleIdpEndpoint)
+                  .getPublicClientId(session),
+        ),
         'login': _is.MethodConnector(
           name: 'login',
           params: {

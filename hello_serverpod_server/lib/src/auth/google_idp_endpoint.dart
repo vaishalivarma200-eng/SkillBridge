@@ -33,6 +33,23 @@ class GoogleIdpEndpoint extends GoogleIdpBaseEndpoint {
     return _isGoogleProviderRegistered();
   }
 
+  /// Returns the public Google Web OAuth `clientId` configured on the server
+  /// so Flutter Web and Android clients can initialize `google_sign_in`
+  /// without duplicating build flags.
+  ///
+  /// Security: exposes ONLY the public OAuth client ID (`*.apps.googleusercontent.com`),
+  /// NEVER the `clientSecret`.
+  Future<String?> getPublicClientId(Session session) async {
+    if (!_isGoogleProviderRegistered()) return null;
+    try {
+      final id = AuthServices.instance.googleIdp.config.clientSecret.clientId
+          .trim();
+      return id.isEmpty ? null : id;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Future<AuthSuccess> login(
     Session session, {

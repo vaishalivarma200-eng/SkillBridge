@@ -550,178 +550,185 @@ class _GuidanceDetailSheetState extends State<_GuidanceDetailSheet> {
         rec.status == RecommendationStatus.suggested ||
         rec.status == RecommendationStatus.accepted;
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              rec.title,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: SkillBridgePalette.forest,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                SkillBridgePill(
-                  label: priority.$1,
-                  background: priority.$2,
-                  foreground: priority.$3,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+      ),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                rec.title,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: SkillBridgePalette.forest,
                 ),
-                SkillBridgePill(
-                  label: _typeLabel(rec.recommendationType),
-                  background: Colors.white,
-                  foreground: SkillBridgePalette.olive,
-                ),
-                SkillBridgePill(
-                  label: _isGeminiGuidance(rec) ? 'Gemini AI' : 'Rule-based',
-                  background: _isGeminiGuidance(rec)
-                      ? const Color(0xFFDDE8E1)
-                      : const Color(0xFFECEAE2),
-                  foreground: _isGeminiGuidance(rec)
-                      ? SkillBridgePalette.forest
-                      : SkillBridgePalette.muted,
-                  icon: _isGeminiGuidance(rec)
-                      ? Icons.auto_awesome
-                      : Icons.rule_outlined,
-                ),
-                SkillBridgePill(
-                  label: _statusLabel(rec.status),
-                  background: SkillBridgePalette.softSage,
-                  foreground: SkillBridgePalette.forest,
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Why this is recommended',
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w800,
-                color: SkillBridgePalette.forest,
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              rec.explanation,
-              style: const TextStyle(
-                fontSize: 13.5,
-                height: 1.5,
-                color: SkillBridgePalette.ink,
-              ),
-            ),
-            const SizedBox(height: 14),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: SkillBridgePalette.softSage,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
                 children: [
-                  const Text(
-                    'Suggested next action',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      color: SkillBridgePalette.forest,
-                    ),
+                  SkillBridgePill(
+                    label: priority.$1,
+                    background: priority.$2,
+                    foreground: priority.$3,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    rec.suggestedAction,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: SkillBridgePalette.ink,
-                    ),
+                  SkillBridgePill(
+                    label: _typeLabel(rec.recommendationType),
+                    background: Colors.white,
+                    foreground: SkillBridgePalette.olive,
+                  ),
+                  SkillBridgePill(
+                    label: _isGeminiGuidance(rec) ? 'Gemini AI' : 'Rule-based',
+                    background: _isGeminiGuidance(rec)
+                        ? const Color(0xFFDDE8E1)
+                        : const Color(0xFFECEAE2),
+                    foreground: _isGeminiGuidance(rec)
+                        ? SkillBridgePalette.forest
+                        : SkillBridgePalette.muted,
+                    icon: _isGeminiGuidance(rec)
+                        ? Icons.auto_awesome
+                        : Icons.rule_outlined,
+                  ),
+                  SkillBridgePill(
+                    label: _statusLabel(rec.status),
+                    background: SkillBridgePalette.softSage,
+                    foreground: SkillBridgePalette.forest,
                   ),
                 ],
               ),
-            ),
-            if (_relatedGoal != null || _relatedUpdate != null) ...[
               const SizedBox(height: 14),
-              if (_relatedGoal != null)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
-                    Icons.flag_outlined,
-                    color: SkillBridgePalette.sage,
-                  ),
-                  title: Text(
-                    'Related goal: ${_relatedGoal!.title}',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).pop('open_goal'),
+              const Text(
+                'Why this is recommended',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  color: SkillBridgePalette.forest,
                 ),
-              if (_relatedUpdate != null)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(
-                    Icons.auto_awesome_outlined,
-                    color: SkillBridgePalette.sage,
-                  ),
-                  title: Text(
-                    'Related update: ${_relatedUpdate!.title}',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).pop('open_tech'),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                rec.explanation,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  height: 1.5,
+                  color: SkillBridgePalette.ink,
                 ),
-            ],
-            const SizedBox(height: 18),
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              children: [
-                if (canAccept)
-                  ElevatedButton(
-                    onPressed: () =>
-                        Navigator.of(context).pop('status:accepted'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: SkillBridgePalette.forest,
-                      foregroundColor: Colors.white,
+              ),
+              const SizedBox(height: 14),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: SkillBridgePalette.softSage,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Suggested next action',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        color: SkillBridgePalette.forest,
+                      ),
                     ),
-                    child: const Text('Accept'),
+                    const SizedBox(height: 4),
+                    Text(
+                      rec.suggestedAction,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.45,
+                        color: SkillBridgePalette.ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (_relatedGoal != null || _relatedUpdate != null) ...[
+                const SizedBox(height: 14),
+                if (_relatedGoal != null)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(
+                      Icons.flag_outlined,
+                      color: SkillBridgePalette.sage,
+                    ),
+                    title: Text(
+                      'Related goal: ${_relatedGoal!.title}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).pop('open_goal'),
                   ),
-                if (canComplete)
-                  ElevatedButton(
-                    onPressed: () =>
-                        Navigator.of(context).pop('status:completed'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: SkillBridgePalette.forest,
-                      foregroundColor: Colors.white,
+                if (_relatedUpdate != null)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(
+                      Icons.auto_awesome_outlined,
+                      color: SkillBridgePalette.sage,
                     ),
-                    child: const Text('Mark completed'),
-                  ),
-                if (canDismiss)
-                  OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop('dismiss'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: SkillBridgePalette.muted,
-                      side: const BorderSide(color: SkillBridgePalette.border),
+                    title: Text(
+                      'Related update: ${_relatedUpdate!.title}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                    child: const Text('Dismiss'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).pop('open_tech'),
                   ),
               ],
-            ),
-          ],
+              const SizedBox(height: 18),
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                children: [
+                  if (canAccept)
+                    ElevatedButton(
+                      onPressed: () =>
+                          Navigator.of(context).pop('status:accepted'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: SkillBridgePalette.forest,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Accept'),
+                    ),
+                  if (canComplete)
+                    ElevatedButton(
+                      onPressed: () =>
+                          Navigator.of(context).pop('status:completed'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: SkillBridgePalette.forest,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Mark completed'),
+                    ),
+                  if (canDismiss)
+                    OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop('dismiss'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: SkillBridgePalette.muted,
+                        side: const BorderSide(
+                          color: SkillBridgePalette.border,
+                        ),
+                      ),
+                      child: const Text('Dismiss'),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

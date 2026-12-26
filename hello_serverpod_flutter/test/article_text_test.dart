@@ -89,4 +89,82 @@ void main() {
       );
     });
   });
+
+  group('buildArticleIntelligence', () {
+    test(
+      'detects headlineOnly coverage when only short pointer is present',
+      () {
+        expect(
+          detectArticleCoverage(
+            title: 'New WebGPU Draft Spec',
+            summary: 'Published by W3C.',
+            content: '',
+          ),
+          equals(ArticleCoverageLevel.headlineOnly),
+        );
+      },
+    );
+
+    test('parses structured Gemini sections faithfully', () {
+      const geminiOutput =
+          '[Gemini AI summary (gemini-2.5-flash)]\n\n'
+          'Summary: Dart 3.10 introduces faster JSON decoding in web builds.\n'
+          'Why it matters: Web apps loading large feeds see quicker startup times.\n'
+          'Who should care: Flutter Web developers handling JSON payloads.\n'
+          'What you can learn: Try profiling jsonDecode vs streaming parsers.\n'
+          'Coverage note: Generated from extracted article text.';
+
+      final breakdown = buildArticleIntelligence(
+        title: 'Dart 3.10 Web JSON Improvements',
+        summary: 'Short summary.',
+        content: 'Full article body with more than 400 characters ' * 12,
+        sourceName: 'Dart Blog',
+        domainLabel: 'Software Development',
+        tags: const ['dart', 'flutter'],
+        relevanceDescription: geminiOutput,
+      );
+
+      expect(breakdown.isAiGenerated, isTrue);
+      expect(breakdown.coverageLevel, equals(ArticleCoverageLevel.fullExtract));
+      expect(breakdown.aiSummary, contains('faster JSON decoding'));
+      expect(breakdown.whoShouldCare, contains('Flutter Web developers'));
+      expect(breakdown.whatToLearn, contains('streaming parsers'));
+    });
+
+    test('produces article-specific non-identical fallback explanations', () {
+      final roboticsBreakdown = buildArticleIntelligence(
+        title: 'Open-Source Warehouse Gripper Kinematics Release',
+        summary:
+            'Published by Robotics Weekly on compliant tendon-driven grippers for fragile warehouse sorting.',
+        content:
+            'Compliant tendon-driven grippers reduce crush damage in automated warehouse picking lines.',
+        sourceName: 'Robotics Weekly',
+        domainLabel: 'Robotics',
+        tags: const ['kinematics', 'actuators'],
+      );
+      final securityBreakdown = buildArticleIntelligence(
+        title: 'Post-Quantum TLS Handshake Overhead Study',
+        summary:
+            'Cloudflare published latency benchmarks for ML-KEM hybrid key exchange in production proxies.',
+        content:
+            'Hybrid key exchange benchmarks show packet fragmentation risks on legacy middleboxes.',
+        sourceName: 'Security Dispatch',
+        domainLabel: 'Cybersecurity',
+        tags: const ['tls', 'cryptography'],
+      );
+
+      expect(
+        roboticsBreakdown.whoShouldCare,
+        isNot(equals(securityBreakdown.whoShouldCare)),
+      );
+      expect(
+        roboticsBreakdown.whatToLearn,
+        isNot(equals(securityBreakdown.whatToLearn)),
+      );
+      expect(
+        roboticsBreakdown.coverageLevel,
+        equals(ArticleCoverageLevel.headlineOnly),
+      );
+    });
+  });
 }

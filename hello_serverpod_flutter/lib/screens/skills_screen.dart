@@ -3,6 +3,7 @@ import 'package:hello_serverpod_client/hello_serverpod_client.dart';
 
 import '../client.dart';
 import '../core/api_error.dart';
+import '../navigation/skillbridge_nav.dart';
 import '../repositories/skills_repository.dart';
 import '../widgets/skillbridge_ui.dart';
 
@@ -175,6 +176,9 @@ class _SkillsScreenState extends State<SkillsScreen> {
       ),
       body: Column(
         children: [
+          const MyLearningSectionSwitch(
+            currentSection: SkillBridgeSection.skills,
+          ),
           if (_successMessage != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),

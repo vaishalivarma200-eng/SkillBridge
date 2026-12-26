@@ -168,81 +168,86 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        builder: (ctx) => SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.title,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: SkillBridgePalette.forest,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  item.organization,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: SkillBridgePalette.sage,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  item.description,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    height: 1.5,
-                    color: SkillBridgePalette.ink,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  item.eligibilityCriteria.isEmpty
-                      ? 'Eligibility: Not listed — please check the official source page.'
-                      : 'Eligibility: ${item.eligibilityCriteria.join(', ')}',
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: SkillBridgePalette.muted,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: () => showSafeUrlDialog(
-                        ctx,
-                        title: item.sourceName,
-                        rawUrl: item.sourceUrl,
-                      ),
-                      icon: const Icon(Icons.open_in_new, size: 17),
-                      label: const Text('Open official page'),
+        builder: (ctx) => ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.88,
+          ),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: SkillBridgePalette.forest,
                     ),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.of(ctx).pop();
-                        showGuestSignInSheet(
-                          context,
-                          featureName: 'personal fit checks & saving',
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: SkillBridgePalette.forest,
-                        foregroundColor: Colors.white,
-                      ),
-                      icon: const Icon(Icons.auto_awesome, size: 16),
-                      label: const Text('Check why this fits me'),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.organization,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: SkillBridgePalette.sage,
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    item.description,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      height: 1.5,
+                      color: SkillBridgePalette.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    item.eligibilityCriteria.isEmpty
+                        ? 'Eligibility: Not listed — please check the official source page.'
+                        : 'Eligibility: ${item.eligibilityCriteria.join(', ')}',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: SkillBridgePalette.muted,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () => showSafeUrlDialog(
+                          ctx,
+                          title: item.sourceName,
+                          rawUrl: item.sourceUrl,
+                        ),
+                        icon: const Icon(Icons.open_in_new, size: 17),
+                        label: const Text('Open official page'),
+                      ),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(ctx).pop();
+                          showGuestSignInSheet(
+                            context,
+                            featureName: 'personal fit checks & saving',
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: SkillBridgePalette.forest,
+                          foregroundColor: Colors.white,
+                        ),
+                        icon: const Icon(Icons.auto_awesome, size: 16),
+                        label: const Text('Check why this fits me'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -372,18 +377,28 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _busy ? null : () => _openForm(),
-        backgroundColor: SkillBridgePalette.forest,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add),
-        label: const Text(
-          'Add opportunity',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
-      ),
+      floatingActionButton: widget.isGuest
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _busy ? null : () => _openForm(),
+              backgroundColor: SkillBridgePalette.forest,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.add),
+              label: const Text(
+                'Add opportunity',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
       body: Column(
         children: [
+          if (widget.isGuest)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: SkillBridgeBanner(
+                message:
+                    'Guest Mode (read-only preview): Browse public opportunities now. Saving items or checking personal fit requires a free account.',
+              ),
+            ),
           if (_syncStatus != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),

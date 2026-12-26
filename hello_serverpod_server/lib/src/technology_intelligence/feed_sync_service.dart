@@ -9,6 +9,7 @@ import '../dashboard/dashboard_service.dart';
 import '../generated/protocol.dart';
 import '../notifications/sync_notification_bridge.dart';
 import '../shared/source_health_store.dart';
+import 'article_extractor.dart';
 import 'public_feed_catalog.dart';
 import 'technology_source_adapter.dart';
 import 'technology_update_service.dart';
@@ -23,6 +24,8 @@ class FeedSyncService {
       TechnologyUpdateService();
   static const SourceHealthStore _healthStore = SourceHealthStore();
   static const SyncNotificationBridge _notifyBridge = SyncNotificationBridge();
+  static const ArticleContentExtractor _articleExtractor =
+      ArticleContentExtractor();
   static const String jobName = 'syncTechFeeds';
   static const String feedKind = 'technology';
   static const Duration _manualCooldown = Duration(seconds: 30);
@@ -297,25 +300,64 @@ class FeedSyncService {
     }
   }
 
-  /// Generates a Gemini AI relevance summary strictly from a single stored
-  /// [TechnologyUpdate] owned by [authUserId]. Keeps Gemini completely
-  /// separate from feed ingestion and never touches `sourceUrl`, `publishedAt`,
+  /// Generates a Gemini AI relevance breakdown strictly from a single stored
+  /// [TechnologyUpdate] owned by [authUserId]. When only a short RSS excerpt is
+  /// stored, safely fetches readable text from [TechnologyUpdate.sourceUrl]
+  /// once and caches it on the record so subsequent reads do not re-fetch or
+  /// re-call Gemini unnecessarily. Never touches `sourceUrl`, `publishedAt`,
   /// or `evidenceStatus`.
   Future<TechnologyUpdate> summarizeWithGemini(
     Session session, {
     required String authUserId,
     required int updateId,
     GeminiHttpTransport? transport,
+    ArticleContentExtractor? extractor,
   }) {
     return _summaryGuard.run(
       authUserId: authUserId,
       featureKey: 'tech_summary_ai:$updateId',
       action: () async {
-        final existing = await _updateService.getById(
+        var existing = await _updateService.getById(
           session,
           authUserId: authUserId,
           id: updateId,
         );
+
+        // Return cached structured AI intelligence directly unless missing new
+        // structured sections, preventing repeated Gemini & HTTP fetches.
+        final cachedRel = existing.relevanceDescription ?? '';
+        if (cachedRel.startsWith('[Gemini AI summary') &&
+            cachedRel.contains('Who should care:') &&
+            cachedRel.contains('What you can learn:')) {
+          return existing;
+        }
+
+        // Enrich excerpt-only RSS items with real readable text from sourceUrl
+        // when permitted by the publisher (bounded, once-cached in PostgreSQL).
+        var extractedFullText =
+            existing.content.length >= 420 &&
+            existing.content.trim() != existing.summary.trim();
+        if (!extractedFullText) {
+          final extracted = await (extractor ?? _articleExtractor)
+              .extractFromUrl(existing.sourceUrl);
+          if (extracted != null &&
+              extracted.text.length > existing.content.length + 60) {
+            final cleanNextSummary =
+                existing.summary.startsWith('Published by ') &&
+                    extracted.metaDescription != null
+                ? extracted.metaDescription!
+                : null;
+            existing = await _updateService.update(
+              session,
+              authUserId: authUserId,
+              id: updateId,
+              summary: cleanNextSummary,
+              content: extracted.text,
+            );
+            extractedFullText = extracted.isSubstantialFullText;
+          }
+        }
+
         final config = GeminiConfig.fromSession(session);
         config.requireApiKey();
         final gemini = GeminiJsonClient(
@@ -328,27 +370,39 @@ class FeedSyncService {
           where: (t) => t.authUserId.equals(authUserId),
         );
 
+        final coverage = extractedFullText
+            ? 'full_or_substantial_article_text'
+            : (existing.content.length >= 140
+                  ? 'short_rss_excerpt_only'
+                  : 'headline_or_minimal_snippet_only');
+
         final payload = <String, dynamic>{
           'title': existing.title,
           'summary': existing.summary,
-          'content': existing.content.length > 2000
-              ? existing.content.substring(0, 2000)
+          'content': existing.content.length > 3600
+              ? existing.content.substring(0, 3600)
               : existing.content,
+          'contentCoverage': coverage,
           'sourceName': existing.sourceName,
           'publishedAt': existing.publishedAt?.toIso8601String(),
           'domain': existing.technologyDomain.name,
+          'tags': existing.tags.take(6).toList(),
           'evidenceStatus': existing.evidenceStatus.name,
           'learnerInterests': profile?.areasOfInterest.take(6).toList() ?? [],
         };
 
         const systemInstruction = '''
-You are SkillBridge's technical research explainer.
-Summarize ONLY the stored technology update JSON supplied by the user.
+You are SkillBridge's technical article intelligence explainer.
+Analyze ONLY the supplied article JSON.
 
 STRICT RULES:
-1. Do NOT invent facts, quotes, citations, URLs, or benchmarks absent from the input.
-2. Acknowledge the item's `evidenceStatus` (never call `sourceProvided` or `unverified` independently verified).
-3. Explain concisely (3-4 sentences max) what changed and why it may matter to a learner interested in this domain.
+1. Do NOT fabricate facts, quotes, benchmarks, or details missing from the text.
+2. Check `contentCoverage`: if it is `short_rss_excerpt_only` or `headline_or_minimal_snippet_only`, explicitly note in `coverageNote` (and do not extrapolate beyond what the headline/excerpt says).
+3. `summary`: 2-4 plain-English sentences explaining specifically what this article reports.
+4. `whyItMatters`: 1-2 sentences on why this specific update matters practically right now.
+5. `whoShouldCare`: specific roles or learners directly relevant to THIS article's concrete topic (never generic phrases like "anyone interested in technology").
+6. `whatToLearn`: 1-2 sentences listing concrete concepts, tools, or skills mentioned or directly implied by this article that a learner can study next.
+7. Acknowledge `evidenceStatus` honestly (never call `sourceProvided` independently verified).
 ''';
 
         const schema = <String, dynamic>{
@@ -356,17 +410,26 @@ STRICT RULES:
           'properties': <String, dynamic>{
             'summary': <String, dynamic>{'type': 'STRING'},
             'whyItMatters': <String, dynamic>{'type': 'STRING'},
+            'whoShouldCare': <String, dynamic>{'type': 'STRING'},
+            'whatToLearn': <String, dynamic>{'type': 'STRING'},
+            'coverageNote': <String, dynamic>{'type': 'STRING'},
           },
-          'required': <String>['summary', 'whyItMatters'],
+          'required': <String>[
+            'summary',
+            'whyItMatters',
+            'whoShouldCare',
+            'whatToLearn',
+            'coverageNote',
+          ],
         };
 
         final json = await gemini.generateJson(
           systemInstruction: systemInstruction,
           userPrompt:
-              'Explain this stored technology update strictly from its content:\n${jsonEncode(payload)}',
+              'Analyze this specific technology article strictly from the retrieved text:\n${jsonEncode(payload)}',
           responseSchema: schema,
           temperature: 0.2,
-          maxOutputTokens: 700,
+          maxOutputTokens: 900,
         );
 
         final aiSummary = (json['summary'] is String)
@@ -375,19 +438,38 @@ STRICT RULES:
         final why = (json['whyItMatters'] is String)
             ? (json['whyItMatters'] as String).trim()
             : '';
-        if (aiSummary.isEmpty || why.isEmpty) {
+        final who = (json['whoShouldCare'] is String)
+            ? (json['whoShouldCare'] as String).trim()
+            : '';
+        final learn = (json['whatToLearn'] is String)
+            ? (json['whatToLearn'] as String).trim()
+            : '';
+        final note = (json['coverageNote'] is String)
+            ? (json['coverageNote'] as String).trim()
+            : '';
+        if (aiSummary.isEmpty || why.isEmpty || who.isEmpty || learn.isEmpty) {
           throw SkillBridgeException(
             code: 'ai_invalid_response',
-            message: 'Gemini did not return a valid summary.',
+            message:
+                'Gemini did not return a valid structured article analysis.',
             retryable: true,
           );
         }
 
-        final combined =
-            '[Gemini AI summary — ${config.model}]\n$aiSummary\n\nWhy it matters: $why';
-        final capped = combined.length <= 980
+        final combined = [
+          '[Gemini AI summary — ${config.model}]',
+          aiSummary,
+          '',
+          'Why it matters: $why',
+          '',
+          'Who should care: $who',
+          '',
+          'What you can learn: $learn',
+          if (note.isNotEmpty) ...['', 'Source coverage: $note'],
+        ].join('\n');
+        final capped = combined.length <= 2750
             ? combined
-            : '${combined.substring(0, 977)}…';
+            : '${combined.substring(0, 2747)}…';
 
         return _updateService.update(
           session,

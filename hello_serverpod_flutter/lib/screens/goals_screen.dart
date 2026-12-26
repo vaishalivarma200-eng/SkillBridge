@@ -3,6 +3,7 @@ import 'package:hello_serverpod_client/hello_serverpod_client.dart';
 
 import '../client.dart';
 import '../core/api_error.dart';
+import '../navigation/skillbridge_nav.dart';
 import '../repositories/goals_repository.dart';
 import '../widgets/skillbridge_ui.dart';
 
@@ -230,6 +231,9 @@ class _GoalsScreenState extends State<GoalsScreen> {
       ),
       body: Column(
         children: [
+          const MyLearningSectionSwitch(
+            currentSection: SkillBridgeSection.goals,
+          ),
           if (_successMessage != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),

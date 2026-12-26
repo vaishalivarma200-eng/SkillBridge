@@ -14,10 +14,10 @@ class TechnologyUpdateService {
   const TechnologyUpdateService();
 
   static const int _maxTitleLength = 200;
-  static const int _maxSummaryLength = 1000;
+  static const int _maxSummaryLength = 1400;
   static const int _maxContentLength = 20000;
   static const int _maxSourceNameLength = 120;
-  static const int _maxRelevanceLength = 1000;
+  static const int _maxRelevanceLength = 2800;
 
   Future<TechnologyUpdate> create(
     Session session, {

@@ -493,6 +493,19 @@ class EndpointGoogleIdp extends _iaic.EndpointGoogleIdpBase {
     {},
   );
 
+  /// Returns the public Google Web OAuth `clientId` configured on the server
+  /// so Flutter Web and Android clients can initialize `google_sign_in`
+  /// without duplicating build flags.
+  ///
+  /// Security: exposes ONLY the public OAuth client ID (`*.apps.googleusercontent.com`),
+  /// NEVER the `clientSecret`.
+  _ida.Future<String?> getPublicClientId() =>
+      caller.callServerEndpoint<String?>(
+        'googleIdp',
+        'getPublicClientId',
+        {},
+      );
+
   @override
   _ida.Future<_iacc.AuthSuccess> login({
     required String idToken,

@@ -18,6 +18,7 @@ emailIdp:
   - hasAccount:
 googleIdp:
   - isConfigured:
+  - getPublicClientId:
   - login:
   - loginWithCode:
   - hasAccount:

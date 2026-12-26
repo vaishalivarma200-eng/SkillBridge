@@ -167,6 +167,21 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
 
   Future<void> _openDetails(TechnologyUpdate update) async {
     if (widget.isGuest) {
+      final intel = buildArticleIntelligence(
+        title: update.title,
+        summary: update.summary,
+        content: update.content,
+        sourceName: update.sourceName,
+        domainLabel: _domainLabel(update.technologyDomain),
+        tags: update.tags,
+        relevanceDescription: update.relevanceDescription,
+      );
+      final articleText = resolveArticleDisplayText(
+        summary: update.summary,
+        content: update.content,
+      );
+      final covStyle = _coverageStyle(intel.coverageLevel);
+
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -175,82 +190,116 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         builder: (ctx) => SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  update.title,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: SkillBridgePalette.forest,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    SkillBridgePill(
-                      label: update.sourceName,
-                      background: SkillBridgePalette.softSage,
-                      foreground: SkillBridgePalette.forest,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(ctx).height * 0.88,
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 14),
+                      decoration: BoxDecoration(
+                        color: SkillBridgePalette.border,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
-                    if (update.publishedAt != null)
+                  ),
+                  Text(
+                    update.title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: SkillBridgePalette.forest,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
                       SkillBridgePill(
-                        label: 'Published ${_formatDate(update.publishedAt!)}',
-                        background: Colors.white,
-                        foreground: SkillBridgePalette.muted,
+                        label: update.sourceName,
+                        background: SkillBridgePalette.softSage,
+                        foreground: SkillBridgePalette.forest,
+                        icon: Icons.link,
                       ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  resolveArticleDisplayText(
-                    summary: update.summary,
-                    content: update.content,
-                  ).primary,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    height: 1.5,
-                    color: SkillBridgePalette.ink,
+                      SkillBridgePill(
+                        label: covStyle.$1,
+                        background: covStyle.$2,
+                        foreground: covStyle.$3,
+                        icon: covStyle.$4,
+                      ),
+                      if (update.publishedAt != null)
+                        SkillBridgePill(
+                          label:
+                              'Published ${_formatDate(update.publishedAt!)}',
+                          background: Colors.white,
+                          foreground: SkillBridgePalette.muted,
+                        ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: () => showSafeUrlDialog(
-                        ctx,
-                        title: update.sourceName,
-                        rawUrl: update.sourceUrl,
-                      ),
-                      icon: const Icon(Icons.open_in_new, size: 17),
-                      label: Text('Read on ${update.sourceName}'),
+                  const SizedBox(height: 12),
+                  Text(
+                    articleText.primary,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      height: 1.5,
+                      color: SkillBridgePalette.ink,
                     ),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.of(ctx).pop();
-                        showGuestSignInSheet(
-                          context,
-                          featureName: 'AI summaries & saving articles',
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: SkillBridgePalette.forest,
-                        foregroundColor: Colors.white,
+                  ),
+                  if (articleText.secondary != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      articleText.secondary!,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.48,
+                        color: SkillBridgePalette.muted,
                       ),
-                      icon: const Icon(Icons.auto_awesome, size: 16),
-                      label: const Text('Explain Simply with AI'),
                     ),
                   ],
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  _ArticleIntelligencePanel(intel: intel),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () => showSafeUrlDialog(
+                          ctx,
+                          title: update.sourceName,
+                          rawUrl: update.sourceUrl,
+                        ),
+                        icon: const Icon(Icons.open_in_new, size: 17),
+                        label: Text('Read on ${update.sourceName}'),
+                      ),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(ctx).pop();
+                          showGuestSignInSheet(
+                            context,
+                            featureName: 'AI article analysis & saving updates',
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: SkillBridgePalette.forest,
+                          foregroundColor: Colors.white,
+                        ),
+                        icon: const Icon(Icons.auto_awesome, size: 16),
+                        label: const Text('Fetch Full & Explain with AI'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -370,16 +419,18 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _busy ? null : () => _openForm(),
-        backgroundColor: SkillBridgePalette.forest,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add),
-        label: const Text(
-          'Add update',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
-      ),
+      floatingActionButton: widget.isGuest
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _busy ? null : () => _openForm(),
+              backgroundColor: SkillBridgePalette.forest,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.add),
+              label: const Text(
+                'Add update',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
       body: Column(
         children: [
           Padding(
@@ -421,6 +472,56 @@ class _TechnologyScreenState extends State<TechnologyScreen> {
               ),
             ),
           ),
+          if (widget.isGuest)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: SkillBridgePalette.softSage,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.visibility_outlined,
+                      size: 15,
+                      color: SkillBridgePalette.forest,
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Guest preview · Public tech feeds (sign in for AI article analysis & saving).',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: SkillBridgePalette.forest,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                      ),
+                      onPressed: () => authState.exitGuestMode(),
+                      child: const Text(
+                        'Sign in',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: SkillBridgePalette.forest,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           if (_syncStatus != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
@@ -735,20 +836,39 @@ class _TechnologyUpdateDetailSheetState
   Widget build(BuildContext context) {
     final update = _update;
     final evidence = _evidenceStyle(update.evidenceStatus);
-    final isAiSummary =
-        update.relevanceDescription?.startsWith('[Gemini AI summary') ?? false;
+    final intel = buildArticleIntelligence(
+      title: update.title,
+      summary: update.summary,
+      content: update.content,
+      sourceName: update.sourceName,
+      domainLabel: _domainLabel(update.technologyDomain),
+      tags: update.tags,
+      relevanceDescription: update.relevanceDescription,
+    );
+    final covStyle = _coverageStyle(intel.coverageLevel);
     return SafeArea(
       child: DraggableScrollableSheet(
         expand: false,
-        initialChildSize: 0.72,
+        initialChildSize: 0.78,
         maxChildSize: 0.92,
         minChildSize: 0.45,
         builder: (context, controller) => SingleChildScrollView(
           controller: controller,
-          padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
+          padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(
+                    color: SkillBridgePalette.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -792,6 +912,12 @@ class _TechnologyUpdateDetailSheetState
                     icon: evidence.$4,
                   ),
                   SkillBridgePill(
+                    label: covStyle.$1,
+                    background: covStyle.$2,
+                    foreground: covStyle.$3,
+                    icon: covStyle.$4,
+                  ),
+                  SkillBridgePill(
                     label: _domainLabel(update.technologyDomain),
                     background: Colors.white,
                     foreground: SkillBridgePalette.olive,
@@ -802,12 +928,6 @@ class _TechnologyUpdateDetailSheetState
                       background: Colors.white,
                       foreground: SkillBridgePalette.muted,
                     ),
-                  SkillBridgePill(
-                    label:
-                        'Found by SkillBridge ${_formatDate(update.discoveredAt)}',
-                    background: Colors.white,
-                    foreground: SkillBridgePalette.muted,
-                  ),
                 ],
               ),
               const SizedBox(height: 14),
@@ -848,93 +968,8 @@ class _TechnologyUpdateDetailSheetState
                   ],
                 ];
               })(),
-              if (update.relevanceDescription != null) ...[
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: SkillBridgePalette.softSage,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isAiSummary
-                            ? 'Why does it matter? (Optional AI summary)'
-                            : 'Why does it matter?',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 12.5,
-                          color: SkillBridgePalette.forest,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        update.relevanceDescription!,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          height: 1.45,
-                          color: SkillBridgePalette.ink,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              const SizedBox(height: 12),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: SkillBridgePalette.border),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Who should care?',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
-                        color: SkillBridgePalette.forest,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Anyone curious about ${_domainLabel(update.technologyDomain)} or building related skills and projects.',
-                      style: const TextStyle(
-                        fontSize: 12.3,
-                        height: 1.4,
-                        color: SkillBridgePalette.muted,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'What can I learn from it?',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
-                        color: SkillBridgePalette.forest,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      update.tags.isNotEmpty
-                          ? 'Key ideas mentioned: ${update.tags.take(4).join(', ')}. Tap "Try learning this next" to turn this into a step-by-step plan.'
-                          : 'Read the original source or tap "Try learning this next" to start a beginner-friendly learning plan in this topic.',
-                      style: const TextStyle(
-                        fontSize: 12.3,
-                        height: 1.4,
-                        color: SkillBridgePalette.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              const SizedBox(height: 14),
+              _ArticleIntelligencePanel(intel: intel),
               if (_aiError != null) ...[
                 const SizedBox(height: 12),
                 SkillBridgeBanner(message: _aiError!.message, isError: true),
@@ -973,7 +1008,14 @@ class _TechnologyUpdateDetailSheetState
                           )
                         : const Icon(Icons.auto_awesome, size: 17),
                     label: Text(
-                      _summarizing ? 'Explaining…' : 'Explain Simply with AI',
+                      _summarizing
+                          ? 'Fetching & Explaining…'
+                          : (intel.isAiGenerated
+                                ? 'Refresh AI Analysis'
+                                : (intel.coverageLevel ==
+                                          ArticleCoverageLevel.fullExtract
+                                      ? 'Explain Simply with AI'
+                                      : 'Fetch Full Article & Explain')),
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: SkillBridgePalette.forest,
@@ -1026,6 +1068,120 @@ class _TechnologyUpdateDetailSheetState
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ArticleIntelligencePanel extends StatelessWidget {
+  final ArticleIntelligenceBreakdown intel;
+
+  const _ArticleIntelligencePanel({required this.intel});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: SkillBridgePalette.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (intel.aiSummary != null) ...[
+            SkillBridgePill(
+              label: 'AI Analysis from Retrieved Text',
+              background: SkillBridgePalette.softSage,
+              foreground: SkillBridgePalette.forest,
+              icon: Icons.auto_awesome,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              intel.aiSummary!,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.48,
+                color: SkillBridgePalette.ink,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (intel.whyItMatters != null) ...[
+            const Text(
+              'Why does it matter?',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 12,
+                color: SkillBridgePalette.forest,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              intel.whyItMatters!,
+              style: const TextStyle(
+                fontSize: 12.6,
+                height: 1.45,
+                color: SkillBridgePalette.ink,
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          const Text(
+            'Who should care?',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 12,
+              color: SkillBridgePalette.forest,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            intel.whoShouldCare,
+            style: const TextStyle(
+              fontSize: 12.4,
+              height: 1.42,
+              color: SkillBridgePalette.muted,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'What can I learn from it?',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 12,
+              color: SkillBridgePalette.forest,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            intel.whatToLearn,
+            style: const TextStyle(
+              fontSize: 12.4,
+              height: 1.42,
+              color: SkillBridgePalette.muted,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: SkillBridgePalette.warmPaper,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              intel.coverageNote,
+              style: const TextStyle(
+                fontSize: 11.4,
+                height: 1.38,
+                color: SkillBridgePalette.muted,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1194,170 +1350,195 @@ class _TechnologyUpdateFormSheetState
     final bottomInset =
         MediaQuery.of(context).viewInsets.bottom +
         MediaQuery.of(context).viewPadding.bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, bottomInset + 20),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              widget.existing == null
-                  ? 'Add technology update'
-                  : 'Edit technology update',
-              style: const TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                color: SkillBridgePalette.forest,
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (_error != null) ...[
-              SkillBridgeBanner(message: _error!.message, isError: true),
-              const SizedBox(height: 12),
-            ],
-            TextField(
-              controller: _titleController,
-              decoration: _input('Title'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _summaryController,
-              maxLines: 2,
-              decoration: _input('Summary'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _contentController,
-              maxLines: 3,
-              decoration: _input('Detailed notes / content'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _sourceNameController,
-              decoration: _input('Source name (e.g. Official docs, arXiv)'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _sourceUrlController,
-              keyboardType: TextInputType.url,
-              decoration: _input('Source URL (https://...)'),
-            ),
-            const SizedBox(height: 10),
-            DropdownButtonFormField<TechnologyDomain>(
-              initialValue: _domain,
-              decoration: _input('Technology domain'),
-              items: TechnologyDomain.values
-                  .map(
-                    (d) => DropdownMenuItem(
-                      value: d,
-                      child: Text(_domainLabel(d)),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (v) {
-                if (v != null) setState(() => _domain = v);
-              },
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _tagsController,
-              decoration: _input('Tags (comma-separated, optional)'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _relevanceController,
-              maxLines: 2,
-              decoration: _input('Relevance description (optional)'),
-            ),
-            const SizedBox(height: 10),
-            Row(
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20, 12, 20, bottomInset + 20),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _pickPublishedDate,
-                    icon: const Icon(Icons.calendar_today_outlined, size: 16),
-                    label: Text(
-                      _publishedAt == null
-                          ? 'Published date (optional)'
-                          : 'Published: ${_formatDate(_publishedAt!)}',
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: SkillBridgePalette.forest,
-                      side: const BorderSide(color: SkillBridgePalette.border),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: SkillBridgePalette.border,
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),
-                if (_publishedAt != null)
-                  IconButton(
-                    tooltip: 'Clear published date',
-                    onPressed: () {
-                      setState(() {
-                        _publishedAt = null;
-                        _clearPublishedAt = true;
-                      });
-                    },
-                    icon: const Icon(
-                      Icons.clear,
-                      color: SkillBridgePalette.sand,
-                    ),
+                Text(
+                  widget.existing == null
+                      ? 'Add technology update'
+                      : 'Edit technology update',
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: SkillBridgePalette.forest,
                   ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              'Evidence status (verified is server-assigned only)',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: SkillBridgePalette.forest,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              children:
-                  const [
-                        EvidenceStatus.sourceProvided,
-                        EvidenceStatus.unverified,
-                      ]
+                ),
+                const SizedBox(height: 12),
+                if (_error != null) ...[
+                  SkillBridgeBanner(message: _error!.message, isError: true),
+                  const SizedBox(height: 12),
+                ],
+                TextField(
+                  controller: _titleController,
+                  decoration: _input('Title'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _summaryController,
+                  maxLines: 2,
+                  decoration: _input('Summary'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _contentController,
+                  maxLines: 3,
+                  decoration: _input('Detailed notes / content'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _sourceNameController,
+                  decoration: _input('Source name (e.g. Official docs, arXiv)'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _sourceUrlController,
+                  keyboardType: TextInputType.url,
+                  decoration: _input('Source URL (https://...)'),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<TechnologyDomain>(
+                  initialValue: _domain,
+                  decoration: _input('Technology domain'),
+                  items: TechnologyDomain.values
                       .map(
-                        (s) => ChoiceChip(
-                          label: Text(_evidenceStyle(s).$1),
-                          selected: _evidenceStatus == s,
-                          selectedColor: SkillBridgePalette.softSage,
-                          onSelected: (_) =>
-                              setState(() => _evidenceStatus = s),
+                        (d) => DropdownMenuItem(
+                          value: d,
+                          child: Text(_domainLabel(d)),
                         ),
                       )
                       .toList(),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _saving ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: SkillBridgePalette.forest,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13),
+                  onChanged: (v) {
+                    if (v != null) setState(() => _domain = v);
+                  },
                 ),
-              ),
-              child: _saving
-                  ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _tagsController,
+                  decoration: _input('Tags (comma-separated, optional)'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _relevanceController,
+                  maxLines: 2,
+                  decoration: _input('Relevance description (optional)'),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _pickPublishedDate,
+                        icon: const Icon(
+                          Icons.calendar_today_outlined,
+                          size: 16,
+                        ),
+                        label: Text(
+                          _publishedAt == null
+                              ? 'Published date (optional)'
+                              : 'Published: ${_formatDate(_publishedAt!)}',
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: SkillBridgePalette.forest,
+                          side: const BorderSide(
+                            color: SkillBridgePalette.border,
+                          ),
+                        ),
                       ),
-                    )
-                  : Text(
-                      widget.existing == null ? 'Save update' : 'Save changes',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
+                    if (_publishedAt != null)
+                      IconButton(
+                        tooltip: 'Clear published date',
+                        onPressed: () {
+                          setState(() {
+                            _publishedAt = null;
+                            _clearPublishedAt = true;
+                          });
+                        },
+                        icon: const Icon(
+                          Icons.clear,
+                          color: SkillBridgePalette.sand,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Evidence status (verified is server-assigned only)',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: SkillBridgePalette.forest,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  children:
+                      const [
+                            EvidenceStatus.sourceProvided,
+                            EvidenceStatus.unverified,
+                          ]
+                          .map(
+                            (s) => ChoiceChip(
+                              label: Text(_evidenceStyle(s).$1),
+                              selected: _evidenceStatus == s,
+                              selectedColor: SkillBridgePalette.softSage,
+                              onSelected: (_) =>
+                                  setState(() => _evidenceStatus = s),
+                            ),
+                          )
+                          .toList(),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: _saving ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: SkillBridgePalette.forest,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                  ),
+                  child: _saving
+                      ? const SizedBox(
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          widget.existing == null
+                              ? 'Save update'
+                              : 'Save changes',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -1388,6 +1569,28 @@ String _domainLabel(TechnologyDomain domain) => switch (domain) {
   TechnologyDomain.emergingTechnology => 'Emerging Technology',
   TechnologyDomain.other => 'Other',
 };
+
+(String, Color, Color, IconData) _coverageStyle(ArticleCoverageLevel level) =>
+    switch (level) {
+      ArticleCoverageLevel.fullExtract => (
+        'Full article extract',
+        SkillBridgePalette.softSage,
+        SkillBridgePalette.forest,
+        Icons.article_outlined,
+      ),
+      ArticleCoverageLevel.shortExcerpt => (
+        'RSS excerpt only',
+        SkillBridgePalette.amberBg,
+        SkillBridgePalette.amberFg,
+        Icons.short_text_rounded,
+      ),
+      ArticleCoverageLevel.headlineOnly => (
+        'Headline & link only',
+        SkillBridgePalette.amberBg,
+        SkillBridgePalette.amberFg,
+        Icons.title_rounded,
+      ),
+    };
 
 (String, Color, Color, IconData) _evidenceStyle(EvidenceStatus status) =>
     switch (status) {

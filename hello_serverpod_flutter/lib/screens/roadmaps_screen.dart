@@ -3,6 +3,7 @@ import 'package:hello_serverpod_client/hello_serverpod_client.dart';
 
 import '../client.dart';
 import '../core/api_error.dart';
+import '../navigation/skillbridge_nav.dart';
 import '../repositories/ai_repository.dart';
 import '../repositories/goals_repository.dart';
 import '../repositories/roadmap_repository.dart';
@@ -260,6 +261,9 @@ class _RoadmapsScreenState extends State<RoadmapsScreen> {
       ),
       body: Column(
         children: [
+          const MyLearningSectionSwitch(
+            currentSection: SkillBridgeSection.learningRoadmaps,
+          ),
           if (_aiStatus != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
