@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -96,8 +97,20 @@ class SkillBridgeHome extends StatefulWidget {
   State<SkillBridgeHome> createState() => _SkillBridgeHomeState();
 }
 
-class _SkillBridgeHomeState extends State<SkillBridgeHome> {
+class _SkillBridgeHomeState extends State<SkillBridgeHome>
+    with SingleTickerProviderStateMixin {
   int selectedStage = 0;
+
+  final ScrollController _journeyScrollController = ScrollController();
+  late final AnimationController _arrowHintController;
+  late final Animation<double> _arrowHintOffset;
+  Timer? _autoScrollTimer;
+  Timer? _resumeAutoScrollTimer;
+  bool _canScrollJourneyRight = false;
+  bool _journeyInteractionPaused = false;
+  bool _journeyScrollForward = true;
+  bool _journeyNavOpen = false;
+  bool _journeyHovered = false;
 
   late final DashboardRepository _dashboardRepository;
   late final GuidanceRepository _guidanceRepository;
@@ -115,6 +128,22 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
   @override
   void initState() {
     super.initState();
+    _arrowHintController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat(reverse: true);
+    _arrowHintOffset = Tween<double>(begin: 0, end: 5).animate(
+      CurvedAnimation(
+        parent: _arrowHintController,
+        curve: Curves.easeInOut,
+      ),
+    );
+    _journeyScrollController.addListener(_updateJourneyScrollHint);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updateJourneyScrollHint();
+      _startJourneyAutoScroll();
+    });
+
     _dashboardRepository = DashboardRepository(client: client);
     _guidanceRepository = GuidanceRepository(client: client);
     _growthRepository = GrowthRepository(client: client);
@@ -131,8 +160,93 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
 
   @override
   void dispose() {
+    _autoScrollTimer?.cancel();
+    _resumeAutoScrollTimer?.cancel();
+    _journeyScrollController.removeListener(_updateJourneyScrollHint);
+    _journeyScrollController.dispose();
+    _arrowHintController.dispose();
     _notificationStreamManager.dispose();
     super.dispose();
+  }
+
+  void _updateJourneyScrollHint() {
+    if (!mounted || !_journeyScrollController.hasClients) return;
+    final pos = _journeyScrollController.position;
+    final hasMoreRight = (pos.maxScrollExtent - pos.pixels) > 8.0;
+    if (hasMoreRight != _canScrollJourneyRight) {
+      setState(() => _canScrollJourneyRight = hasMoreRight);
+    }
+  }
+
+  void _pauseJourneyAutoScroll({bool scheduleResume = true}) {
+    _journeyInteractionPaused = true;
+    _autoScrollTimer?.cancel();
+    _autoScrollTimer = null;
+    _resumeAutoScrollTimer?.cancel();
+    _resumeAutoScrollTimer = null;
+    if (scheduleResume && !_journeyNavOpen && !_journeyHovered) {
+      _resumeAutoScrollTimer = Timer(const Duration(seconds: 5), () {
+        if (!mounted || _journeyNavOpen || _journeyHovered) return;
+        _journeyInteractionPaused = false;
+        _startJourneyAutoScroll();
+      });
+    }
+  }
+
+  void _startJourneyAutoScroll() {
+    if (_autoScrollTimer != null ||
+        _journeyInteractionPaused ||
+        _journeyNavOpen ||
+        _journeyHovered) {
+      return;
+    }
+    _autoScrollTimer = Timer.periodic(const Duration(milliseconds: 32), (_) {
+      if (!mounted ||
+          _journeyInteractionPaused ||
+          _journeyNavOpen ||
+          _journeyHovered ||
+          !_journeyScrollController.hasClients) {
+        return;
+      }
+      final pos = _journeyScrollController.position;
+      if (pos.maxScrollExtent <= 4.0) return;
+
+      const stepPx = 0.55; // Gentle calm drift (~17 px/s)
+      final nextOffset = _journeyScrollForward
+          ? pos.pixels + stepPx
+          : pos.pixels - stepPx;
+      if (nextOffset >= pos.maxScrollExtent) {
+        _journeyScrollForward = false;
+        _journeyScrollController.jumpTo(pos.maxScrollExtent);
+      } else if (nextOffset <= 0.0) {
+        _journeyScrollForward = true;
+        _journeyScrollController.jumpTo(0.0);
+      } else {
+        _journeyScrollController.jumpTo(nextOffset);
+      }
+    });
+  }
+
+  void _openJourneyStage(int index) {
+    _pauseJourneyAutoScroll(scheduleResume: false);
+    _journeyNavOpen = true;
+    setState(() => selectedStage = index);
+    final destination = _stageDestination(index);
+    final routeObserverFuture = WidgetsBinding.instance.endOfFrame;
+    routeObserverFuture.then((_) {
+      if (!mounted) return;
+      navigateToSkillBridgeSection(context, destination);
+      // Resume gently only after the user returns / idle period passes.
+      _resumeAutoScrollTimer?.cancel();
+      _resumeAutoScrollTimer = Timer(const Duration(seconds: 5), () {
+        if (!mounted) return;
+        _journeyNavOpen = false;
+        if (!_journeyHovered) {
+          _journeyInteractionPaused = false;
+          _startJourneyAutoScroll();
+        }
+      });
+    });
   }
 
   Future<void> _loadGuestUpdates() async {
@@ -704,32 +818,142 @@ class _SkillBridgeHomeState extends State<SkillBridgeHome> {
             ),
             Positioned.fill(
               top: 50,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: stages.length * 160.0,
-                  height: 295,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: JourneyPainter(nodeCount: stages.length),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => _updateJourneyScrollHint(),
+                  );
+                  return MouseRegion(
+                    onEnter: (_) {
+                      _journeyHovered = true;
+                      _pauseJourneyAutoScroll(scheduleResume: false);
+                    },
+                    onExit: (_) {
+                      _journeyHovered = false;
+                      _pauseJourneyAutoScroll(scheduleResume: true);
+                    },
+                    child: Listener(
+                      onPointerDown: (_) =>
+                          _pauseJourneyAutoScroll(scheduleResume: false),
+                      onPointerUp: (_) =>
+                          _pauseJourneyAutoScroll(scheduleResume: true),
+                      onPointerCancel: (_) =>
+                          _pauseJourneyAutoScroll(scheduleResume: true),
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: (notification) {
+                          if (notification is ScrollStartNotification &&
+                              notification.dragDetails != null) {
+                            _pauseJourneyAutoScroll(scheduleResume: false);
+                          } else if (notification is UserScrollNotification) {
+                            _pauseJourneyAutoScroll(scheduleResume: true);
+                          } else if (notification is ScrollEndNotification) {
+                            _updateJourneyScrollHint();
+                          }
+                          return false;
+                        },
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: SingleChildScrollView(
+                                controller: _journeyScrollController,
+                                scrollDirection: Axis.horizontal,
+                                physics: const ClampingScrollPhysics(),
+                                child: SizedBox(
+                                  width: stages.length * 160.0,
+                                  height: 295,
+                                  child: Stack(
+                                    children: [
+                                      Positioned.fill(
+                                        child: CustomPaint(
+                                          painter: JourneyPainter(
+                                            nodeCount: stages.length,
+                                          ),
+                                        ),
+                                      ),
+                                      for (int i = 0; i < stages.length; i++)
+                                        Positioned(
+                                          left: i * 160.0 + 8,
+                                          top: i.isEven ? 12 : 178,
+                                          child: JourneyNodeCard(
+                                            stage: stages[i],
+                                            index: i,
+                                            selected: selectedStage == i,
+                                            onTap: () => _openJourneyStage(i),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (_canScrollJourneyRight)
+                              Positioned(
+                                right: 0,
+                                top: 0,
+                                bottom: 0,
+                                width: 58,
+                                child: IgnorePointer(
+                                  child: DecoratedBox(
+                                    decoration: const BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.centerLeft,
+                                        end: Alignment.centerRight,
+                                        colors: [
+                                          Color(0x00203D30),
+                                          Color(0xCC203D30),
+                                        ],
+                                      ),
+                                    ),
+                                    child: Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 8,
+                                        ),
+                                        child: AnimatedBuilder(
+                                          animation: _arrowHintOffset,
+                                          builder: (context, child) =>
+                                              Transform.translate(
+                                                offset: Offset(
+                                                  _arrowHintOffset.value,
+                                                  0,
+                                                ),
+                                                child: child,
+                                              ),
+                                          child: Container(
+                                            width: 30,
+                                            height: 30,
+                                            decoration: BoxDecoration(
+                                              color: const Color(
+                                                0xFFE5EAD9,
+                                              ).withValues(alpha: 0.92),
+                                              shape: BoxShape.circle,
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black
+                                                      .withValues(alpha: 0.2),
+                                                  blurRadius: 6,
+                                                ),
+                                              ],
+                                            ),
+                                            child: const Icon(
+                                              Icons.chevron_right_rounded,
+                                              color: Color(0xFF203D30),
+                                              size: 20,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                      for (int i = 0; i < stages.length; i++)
-                        Positioned(
-                          left: i * 160.0 + 8,
-                          top: i.isEven ? 12 : 178,
-                          child: JourneyNodeCard(
-                            stage: stages[i],
-                            index: i,
-                            selected: selectedStage == i,
-                            onTap: () => setState(() => selectedStage = i),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               ),
             ),
             Positioned(
@@ -1299,7 +1523,7 @@ class JourneyStage {
   });
 }
 
-class JourneyNodeCard extends StatelessWidget {
+class JourneyNodeCard extends StatefulWidget {
   final JourneyStage stage;
   final int index;
   final bool selected;
@@ -1314,63 +1538,106 @@ class JourneyNodeCard extends StatelessWidget {
   });
 
   @override
+  State<JourneyNodeCard> createState() => _JourneyNodeCardState();
+}
+
+class _JourneyNodeCardState extends State<JourneyNodeCard> {
+  bool _focused = false;
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        width: 144,
-        height: 105,
-        padding: const EdgeInsets.all(11),
-        decoration: BoxDecoration(
+    final selected = widget.selected;
+    final stage = widget.stage;
+    final highlighted = selected || _focused;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${stage.title}. ${stage.subtitle}',
+      hint: 'Opens ${stage.action}',
+      child: AnimatedScale(
+        duration: const Duration(milliseconds: 120),
+        scale: _pressed ? 0.97 : 1.0,
+        child: Material(
           color: selected ? const Color(0xFFE9EEDB) : const Color(0xFF365545),
           borderRadius: BorderRadius.circular(15),
-          border: Border.all(
-            color: selected ? const Color(0xFFE6D19B) : const Color(0xFF78917B),
-            width: selected ? 2 : 1,
-          ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.15),
-                    blurRadius: 10,
+          elevation: selected ? 4 : 0,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(15),
+            splashColor: const Color(0xFFE6D19B).withValues(alpha: 0.25),
+            highlightColor: const Color(0xFFE6D19B).withValues(alpha: 0.14),
+            onTap: widget.onTap,
+            onHighlightChanged: (v) {
+              if (_pressed != v) setState(() => _pressed = v);
+            },
+            onFocusChange: (v) {
+              if (_focused != v) setState(() => _focused = v);
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              width: 144,
+              height: 105,
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(
+                  color: highlighted
+                      ? const Color(0xFFE6D19B)
+                      : const Color(0xFF78917B),
+                  width: highlighted ? 2 : 1,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        stage.icon,
+                        size: 19,
+                        color: selected
+                            ? const Color(0xFF315641)
+                            : const Color(0xFFD8E1CE),
+                      ),
+                      const Spacer(),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 14,
+                        color: selected
+                            ? const Color(0xFF315641)
+                            : const Color(0xFFC6D8B8),
+                      ),
+                    ],
                   ),
-                ]
-              : [],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              stage.icon,
-              size: 19,
-              color: selected
-                  ? const Color(0xFF315641)
-                  : const Color(0xFFD8E1CE),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              stage.title,
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
-                color: selected ? const Color(0xFF244B3A) : Colors.white,
+                  const SizedBox(height: 6),
+                  Text(
+                    stage.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                      color: selected ? const Color(0xFF244B3A) : Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    stage.subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      height: 1.28,
+                      color: selected
+                          ? const Color(0xFF667360)
+                          : const Color(0xFFD1D9CC),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              stage.subtitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 9,
-                height: 1.3,
-                color: selected
-                    ? const Color(0xFF667360)
-                    : const Color(0xFFD1D9CC),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

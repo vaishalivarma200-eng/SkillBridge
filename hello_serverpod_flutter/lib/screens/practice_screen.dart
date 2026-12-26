@@ -468,54 +468,6 @@ class _PracticeDetailSheetState extends State<_PracticeDetailSheet> {
       );
       final linkedSkillId = syncResult.skill?.id ?? matchingSkillId;
 
-      final ref = _refController.text.trim().isEmpty
-          ? null
-          : _refController.text.trim();
-      final syncResult = await SkillProgressSync.upsertSelfReportedSkill(
-        skillName: widget.task.relatedTechnology,
-        fallbackCategory: SkillBridgeCatalog.categoryForTechnology(
-          widget.task.relatedTechnology,
-        ),
-        progressNote:
-            'Completed practice "${widget.task.title}": $note',
-        evidenceType: SkillEvidenceType.completedExercise,
-        evidenceReference: ref,
-        listSkills: widget.skillsRepository.getSkills,
-        createSkill: ({
-          required String skillName,
-          required String technologyCategory,
-          required String proficiencyDescription,
-          required SkillVerificationStatus verificationStatus,
-          required SkillEvidenceType evidenceType,
-          String? evidenceReference,
-          String? evidenceDescription,
-        }) => widget.skillsRepository.addSkill(
-          skillName: skillName,
-          technologyCategory: technologyCategory,
-          proficiencyDescription: proficiencyDescription,
-          verificationStatus: verificationStatus,
-          evidenceType: evidenceType,
-          evidenceReference: evidenceReference,
-          evidenceDescription: evidenceDescription,
-        ),
-        updateSkill: ({
-          required int id,
-          String? proficiencyDescription,
-          SkillVerificationStatus? verificationStatus,
-          SkillEvidenceType? evidenceType,
-          String? evidenceReference,
-          String? evidenceDescription,
-        }) => widget.skillsRepository.updateSkill(
-          id: id,
-          proficiencyDescription: proficiencyDescription,
-          verificationStatus: verificationStatus,
-          evidenceType: evidenceType,
-          evidenceReference: evidenceReference,
-          evidenceDescription: evidenceDescription,
-        ),
-      );
-      final linkedSkillId = syncResult.skill?.id ?? matchingSkillId;
-
       await widget.growthRepository.submitEvidence(
         title: widget.task.title,
         description: note,
